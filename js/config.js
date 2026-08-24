@@ -138,7 +138,7 @@ export const TASBEEHAT_SESSION_FIELDS = [
   "subhanallah_am", "subhanallah_pm",
 ];
 
-export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah"];
+export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
 
 export const NAWAFIL_FIELDS = ["tahajjud", "ishraq", "chasht", "awabin"];
 
@@ -182,6 +182,7 @@ export const FIELD_SCHEMA = [
   { group: "Surahs", key: "surah_waqiah", label: "Surah Waqiah", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_mulk", label: "Surah Mulk", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_sajdah", label: "Surah Sajdah", type: "bool", default: 0 },
+  { group: "Surahs", key: "surah_muzammil", label: "Surah Muzammil", type: "bool", default: 0 },
 
   { group: "Nawafil", key: "tahajjud", label: "Tahajjud", type: "bool", default: 0 },
   { group: "Nawafil", key: "ishraq", label: "Ishraq", type: "bool", default: 0 },
@@ -208,6 +209,16 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "surah_fatir_last_ruku", label: "Surah Fatir (Last Ruku)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "allahu_latif_count", label: "Allahu Latifun Bi'ibadihi (70x)", type: "count", default: 0, min: 0, max: 2 },
   { group: "Extra Azkhar (no score/virtue)", key: "rabbi_adkhilni_count", label: "Rabbi Adkhilni Mudkhala (21x)", type: "count", default: 0, min: 0, max: 2 },
+  // step 10: each tap logs one full recitation-batch rather than a single unit.
+  { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
+
+  // Physical health tracking - different domain entirely (not religious practice), same
+  // "no score, no virtue" treatment mechanically as the group above.
+  { group: "Physical Activity", key: "step_count", label: "Step Count", type: "number", default: 0, min: 0 },
+  { group: "Physical Activity", key: "basic_exercise_atfaal", label: "Basic Exercise by Atfaal", type: "bool", default: 0 },
+  { group: "Physical Activity", key: "exercise_by_app", label: "Exercise by App", type: "bool", default: 0 },
+  { group: "Physical Activity", key: "water_intake", label: "Drinking Water (glasses)", type: "number", default: 0, min: 0 },
+  { group: "Physical Activity", key: "sleep_hours", label: "Sleep Hours", type: "number", default: 0, min: 0, step: 0.5 },
 ];
 
 // Deliberately NOT included in PRAYERS/AZKHAR_COUNT_FIELDS/etc. above - scoring.js and
@@ -218,6 +229,13 @@ export const FIELD_SCHEMA = [
 export const EXTRA_FIELDS = [
   "ya_wahhab", "falillahil_hamd", "surah_duha_11x", "wa_iz_yarfa_ibrahim",
   "surah_qadr", "surah_fatir_last_ruku", "allahu_latif_count", "rabbi_adkhilni_count",
+  "surah_ikhlas_count",
+];
+
+// Physical health tracking - completely separate domain from religious practice, but
+// same "not in any scoring.js/virtue.js array" mechanism: zero score, zero virtue.
+export const PHYSICAL_ACTIVITY_FIELDS = [
+  "step_count", "basic_exercise_atfaal", "exercise_by_app", "water_intake", "sleep_hours",
 ];
 
 // Distinguishes "no data for this field" (undefined/null/blank - e.g. a historical row

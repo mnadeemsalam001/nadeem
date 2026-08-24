@@ -54,6 +54,7 @@ function fieldRow(field, value, onChange) {
   } else if (field.type === "count" || field.type === "int") {
     const stepper = document.createElement("div");
     stepper.className = "stepper";
+    const step = field.step ?? 1;
 
     const minus = document.createElement("button");
     minus.type = "button";
@@ -75,18 +76,34 @@ function fieldRow(field, value, onChange) {
     };
 
     minus.addEventListener("click", () => {
-      const next = clamp(Number(valueSpan.textContent) - 1);
+      const next = clamp(Number(valueSpan.textContent) - step);
       valueSpan.textContent = next;
       onChange(next);
     });
     plus.addEventListener("click", () => {
-      const next = clamp(Number(valueSpan.textContent) + 1);
+      const next = clamp(Number(valueSpan.textContent) + step);
       valueSpan.textContent = next;
       onChange(next);
     });
 
     stepper.append(minus, valueSpan, plus);
     row.appendChild(stepper);
+  } else if (field.type === "number") {
+    const input = document.createElement("input");
+    input.type = "number";
+    input.inputMode = "decimal";
+    input.className = "number-input";
+    input.value = value;
+    if (typeof field.min === "number") input.min = field.min;
+    if (typeof field.max === "number") input.max = field.max;
+    input.step = field.step ?? 1;
+
+    input.addEventListener("change", () => {
+      const parsed = Number(input.value);
+      onChange(Number.isFinite(parsed) ? parsed : field.min ?? 0);
+    });
+
+    row.appendChild(input);
   } else if (field.type === "bool") {
     const toggle = document.createElement("label");
     toggle.className = "toggle";

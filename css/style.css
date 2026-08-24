@@ -166,6 +166,20 @@ legend {
   font-weight: 600;
 }
 
+/* Plain number entry (step count, water intake, sleep hours) - a direct-entry text
+   box instead of a stepper, since these values run too high for +/- clicking. */
+.number-input {
+  width: 90px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
 /* Tier select for prayers */
 select.tier-select {
   padding: 8px 10px;
