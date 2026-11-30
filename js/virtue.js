@@ -6,6 +6,8 @@ import {
   NAWAFIL_FIELDS,
   ZIKR_FIELDS,
   HIFAZAT_FIELDS,
+  SLEEP_AZKHAR_FIELDS,
+  MASNOON_AIMAAL_FIELDS,
   isFieldPresent,
 } from "./config.js";
 
@@ -56,6 +58,14 @@ export function calculateDailyVirtue(entry, virtueConfig) {
     // Missing entirely (no data) = 0, same as protected - not a sin.
     const raw = entry[field];
     breakdown[field] = isFieldPresent(raw) ? (raw ? 0 : (virtueConfig.hifazat[field] ?? 0)) : 0;
+  }
+
+  for (const field of SLEEP_AZKHAR_FIELDS) {
+    breakdown[field] = boolField(entry, field, virtueConfig.sleepAzkhar[field] ?? 0);
+  }
+
+  for (const field of MASNOON_AIMAAL_FIELDS) {
+    breakdown[field] = boolField(entry, field, virtueConfig.masnoonAimaal[field] ?? 0);
   }
 
   let totalVirtue = 0;

@@ -6,6 +6,8 @@ import {
   NAWAFIL_FIELDS,
   ZIKR_FIELDS,
   HIFAZAT_FIELDS,
+  SLEEP_AZKHAR_FIELDS,
+  MASNOON_AIMAAL_FIELDS,
   isFieldPresent,
 } from "./config.js";
 
@@ -97,6 +99,16 @@ export function calculateDailyScore(entry, config) {
   categoryTotals.hifazat = sumFields(
     entry, HIFAZAT_FIELDS, breakdown,
     (done) => (done ? config.hifazat.donePoints : config.hifazat.missedPoints)
+  );
+
+  categoryTotals.sleep_azkhar = sumFields(
+    entry, SLEEP_AZKHAR_FIELDS, breakdown,
+    (done) => (done ? config.sleepAzkhar.donePoints : config.sleepAzkhar.missedPoints)
+  );
+
+  categoryTotals.masnoon_aimaal = sumFields(
+    entry, MASNOON_AIMAAL_FIELDS, breakdown,
+    (done) => (done ? config.masnoonAimaal.donePoints : config.masnoonAimaal.missedPoints)
   );
 
   const total = Object.values(categoryTotals).reduce((sum, n) => sum + n, 0);

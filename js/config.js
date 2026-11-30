@@ -64,6 +64,23 @@ export const VIRTUE_CONFIG = {
     hifazat_ears: -50000,
     hifazat_eyes: -100000,
   },
+  // New category 2026-11-30. All TBD/0 until Nadeem supplies real virtue values - same
+  // rule as surah_muzammil/allahuma_afini_count: never fabricate a hadith-based number.
+  sleepAzkhar: {
+    tasbeeh_fatima_sleep: 0,
+    baqarah_last_2_ayat: 0,
+    ayat_kursi_muawwidhatain_sleep: 0,
+    dua_sleep_hadith: 0,
+    dua_sleep_masnoon: 0,
+    wudu_before_sleep: 0,
+    tawbah_before_sleep: 0,
+  },
+  // New category 2026-11-30. Same "TBD/0" treatment as sleepAzkhar above.
+  masnoonAimaal: {
+    miswak: 0,
+    perfume: 0,
+    comb: 0,
+  },
 };
 
 export const SCORE_CONFIG = {
@@ -123,6 +140,16 @@ export const SCORE_CONFIG = {
     donePoints: 10,
     missedPoints: -10,
   },
+  // New categories 2026-11-30 - same supererogatory-Sunnah scale as surah/nawafil/zikr
+  // above (these aren't obligatory, same spirit), not a new number invented from scratch.
+  sleepAzkhar: {
+    donePoints: 5,
+    missedPoints: -2,
+  },
+  masnoonAimaal: {
+    donePoints: 5,
+    missedPoints: -2,
+  },
 };
 
 export const PRAYERS = ["fajr", "zuhr", "asr", "maghrib", "isha"];
@@ -149,11 +176,26 @@ export const TASBEEHAT_SESSION_FIELDS = [
 
 export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
 
-export const NAWAFIL_FIELDS = ["tahajjud", "ishraq", "chasht", "awabin"];
+export const NAWAFIL_FIELDS = [
+  "tahajjud", "ishraq", "chasht", "awabin",
+  "salat_tasbeeh", "tahiyyatul_wudu", "tahiyyatul_masjid",
+];
 
 export const ZIKR_FIELDS = ["zikr_subah", "zikr_shaam", "zikr_bil_jahr", "munajat_faqeer", "manzil"];
 
 export const HIFAZAT_FIELDS = ["hifazat_tongue", "hifazat_ears", "hifazat_eyes"];
+
+export const SLEEP_AZKHAR_FIELDS = [
+  "tasbeeh_fatima_sleep",
+  "baqarah_last_2_ayat",
+  "ayat_kursi_muawwidhatain_sleep",
+  "dua_sleep_hadith",
+  "dua_sleep_masnoon",
+  "wudu_before_sleep",
+  "tawbah_before_sleep",
+];
+
+export const MASNOON_AIMAAL_FIELDS = ["miswak", "perfume", "comb"];
 
 // Drives form rendering and default values. Each entry: key, label, control type, default.
 export const FIELD_SCHEMA = [
@@ -202,6 +244,9 @@ export const FIELD_SCHEMA = [
   { group: "Nawafil", key: "ishraq", label: "Ishraq", type: "bool", default: 0 },
   { group: "Nawafil", key: "chasht", label: "Chasht", type: "bool", default: 0 },
   { group: "Nawafil", key: "awabin", label: "Awabin", type: "bool", default: 0 },
+  { group: "Nawafil", key: "salat_tasbeeh", label: "Salat-ul-Tasbeeh", type: "bool", default: 0 },
+  { group: "Nawafil", key: "tahiyyatul_wudu", label: "Tahiyyatul Wudu", type: "bool", default: 0 },
+  { group: "Nawafil", key: "tahiyyatul_masjid", label: "Tahiyyatul Masjid", type: "bool", default: 0 },
 
   { group: "Zikr", key: "zikr_subah", label: "Zikr Subah", type: "bool", default: 0 },
   { group: "Zikr", key: "zikr_shaam", label: "Zikr Shaam", type: "bool", default: 0 },
@@ -225,6 +270,22 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
   // Added 2026-11-30.
   { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
+
+  // New scored category 2026-11-30 - bedtime adhkar/sunnah, same done/missed treatment
+  // as Zikr/Nawafil (see SCORE_CONFIG.sleepAzkhar / VIRTUE_CONFIG.sleepAzkhar).
+  { group: "Azkhar Before Sleep", key: "tasbeeh_fatima_sleep", label: "Tasbeeh Fatima (33-33-34)", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "baqarah_last_2_ayat", label: "Last 2 Ayat of Al-Baqarah", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "ayat_kursi_muawwidhatain_sleep", label: "Ayat al-Kursi + Mu'awwidhatain", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "dua_sleep_hadith", label: "Hadith Dua Before Sleep", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "dua_sleep_masnoon", label: "Masnoon Dua of Sleep", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "wudu_before_sleep", label: "Wudu Before Sleep", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "tawbah_before_sleep", label: "Tawbah Before Sleep", type: "bool", default: 0 },
+
+  // New scored category 2026-11-30 - daily Sunnah grooming/etiquette acts, same
+  // done/missed treatment as Nawafil (see SCORE_CONFIG.masnoonAimaal).
+  { group: "Masnoon Aimaal", key: "miswak", label: "Miswak", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "perfume", label: "Perfume (Itr)", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "comb", label: "Comb (Kangha)", type: "bool", default: 0 },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.
