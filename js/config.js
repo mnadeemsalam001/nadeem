@@ -24,6 +24,7 @@ export const VIRTUE_CONFIG = {
     ya_latif_count: 500,
     muawwidhatain_count: 2900,
     dua_after_namaz_count: 0, // can't be measured, per Nadeem
+    allahuma_afini_count: 0, // TBD - ask Nadeem for a virtue value, same as surah_muzammil
   },
   tasbeehatSession: {
     istighfar_am: 10000, istighfar_pm: 10000,
@@ -32,6 +33,11 @@ export const VIRTUE_CONFIG = {
     kalima1_am: 10000, kalima1_pm: 10000,
     la_hawla_am: 10000, la_hawla_pm: 10000,
     subhanallah_am: 10000, subhanallah_pm: 10000,
+    // Moved here from EXTRA_FIELDS 2026-11-30 (were zero-score/virtue counters before) -
+    // same flat 10000 as every other tasbeehatSession item, per the category-wide
+    // convention Nadeem supplied in VIRTUE_VALUES_TEMPLATE.md (not a per-dua figure).
+    allahu_latif_am: 10000, allahu_latif_pm: 10000,
+    rabbi_adkhilni_am: 10000, rabbi_adkhilni_pm: 10000,
   },
   surah: {
     surah_yaseen: 3620 * 10,
@@ -127,6 +133,7 @@ export const AZKHAR_COUNT_FIELDS = [
   "ya_latif_count",
   "muawwidhatain_count",
   "dua_after_namaz_count",
+  "allahuma_afini_count",
 ];
 
 export const TASBEEHAT_SESSION_FIELDS = [
@@ -136,6 +143,8 @@ export const TASBEEHAT_SESSION_FIELDS = [
   "kalima1_am", "kalima1_pm",
   "la_hawla_am", "la_hawla_pm",
   "subhanallah_am", "subhanallah_pm",
+  "allahu_latif_am", "allahu_latif_pm",
+  "rabbi_adkhilni_am", "rabbi_adkhilni_pm",
 ];
 
 export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
@@ -163,6 +172,7 @@ export const FIELD_SCHEMA = [
   { group: "Azkhar (counts, 0-5)", key: "ya_latif_count", label: "Ya Latif", type: "count", default: 5, min: 0, max: 5 },
   { group: "Azkhar (counts, 0-5)", key: "muawwidhatain_count", label: "Muawwidhatain", type: "count", default: 5, min: 0, max: 5 },
   { group: "Azkhar (counts, 0-5)", key: "dua_after_namaz_count", label: "Dua After Namaz", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Azkhar (counts, 0-5)", key: "allahuma_afini_count", label: "Allahumma 'Afini", type: "count", default: 5, min: 0, max: 5 },
 
   { group: "Morning Tasbeehat", key: "istighfar_am", label: "Istighfar (300)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "durood_am", label: "Durood Shareef (300)", type: "bool", default: 0 },
@@ -170,6 +180,8 @@ export const FIELD_SCHEMA = [
   { group: "Morning Tasbeehat", key: "kalima1_am", label: "1st Kalima (300)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "la_hawla_am", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "subhanallah_am", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "allahu_latif_am", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "rabbi_adkhilni_am", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
 
   { group: "Evening Tasbeehat", key: "istighfar_pm", label: "Istighfar (300)", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "durood_pm", label: "Durood Shareef (300)", type: "bool", default: 0 },
@@ -177,6 +189,8 @@ export const FIELD_SCHEMA = [
   { group: "Evening Tasbeehat", key: "kalima1_pm", label: "1st Kalima (300)", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "la_hawla_pm", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "subhanallah_pm", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "allahu_latif_pm", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "rabbi_adkhilni_pm", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
 
   { group: "Surahs", key: "surah_yaseen", label: "Surah Yaseen", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_waqiah", label: "Surah Waqiah", type: "bool", default: 0 },
@@ -207,10 +221,10 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "wa_iz_yarfa_ibrahim", label: "Wa Iz Yarfa Ibrahim (40x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_qadr", label: "Surah Qadr (11x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_fatir_last_ruku", label: "Surah Fatir (Last Ruku)", type: "bool", default: 0 },
-  { group: "Extra Azkhar (no score/virtue)", key: "allahu_latif_count", label: "Allahu Latifun Bi'ibadihi (70x)", type: "count", default: 0, min: 0, max: 2 },
-  { group: "Extra Azkhar (no score/virtue)", key: "rabbi_adkhilni_count", label: "Rabbi Adkhilni Mudkhala (21x)", type: "count", default: 0, min: 0, max: 2 },
   // step 10: each tap logs one full recitation-batch rather than a single unit.
   { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
+  // Added 2026-11-30.
+  { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.
@@ -228,8 +242,10 @@ export const FIELD_SCHEMA = [
 // they're excluded, not because any code loops over it.
 export const EXTRA_FIELDS = [
   "ya_wahhab", "falillahil_hamd", "surah_duha_11x", "wa_iz_yarfa_ibrahim",
-  "surah_qadr", "surah_fatir_last_ruku", "allahu_latif_count", "rabbi_adkhilni_count",
-  "surah_ikhlas_count",
+  "surah_qadr", "surah_fatir_last_ruku", "surah_ikhlas_count",
+  // allahu_latif_count/rabbi_adkhilni_count moved out 2026-11-30 - now scored Tasbeehat
+  // items (allahu_latif_am/pm, rabbi_adkhilni_am/pm), see TASBEEHAT_SESSION_FIELDS.
+  "qul_lan_yusibana",
 ];
 
 // Physical health tracking - completely separate domain from religious practice, but
