@@ -150,9 +150,11 @@ export const SCORE_CONFIG = {
     donePoints: 5,
     missedPoints: -2,
   },
+  // Nadeem: +5 for doing it, 0 if missed - no penalty for now (unlike its siblings
+  // above). Deliberately asymmetric with sleepAzkhar/nawafil/zikr/surah.
   masnoonAimaal: {
     donePoints: 5,
-    missedPoints: -2,
+    missedPoints: 0,
   },
 };
 
