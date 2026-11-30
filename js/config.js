@@ -80,6 +80,10 @@ export const VIRTUE_CONFIG = {
     miswak: 0,
     perfume: 0,
     comb: 0,
+    kohl_surma: 0,
+    oiling_hair: 0,
+    sunnah_table_manners: 0,
+    spreading_salaam: 0,
   },
 };
 
@@ -195,7 +199,10 @@ export const SLEEP_AZKHAR_FIELDS = [
   "tawbah_before_sleep",
 ];
 
-export const MASNOON_AIMAAL_FIELDS = ["miswak", "perfume", "comb"];
+export const MASNOON_AIMAAL_FIELDS = [
+  "miswak", "perfume", "comb",
+  "kohl_surma", "oiling_hair", "sunnah_table_manners", "spreading_salaam",
+];
 
 // Drives form rendering and default values. Each entry: key, label, control type, default.
 export const FIELD_SCHEMA = [
@@ -286,6 +293,11 @@ export const FIELD_SCHEMA = [
   { group: "Masnoon Aimaal", key: "miswak", label: "Miswak", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "perfume", label: "Perfume (Itr)", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "comb", label: "Comb (Kangha)", type: "bool", default: 0 },
+  // Added 2026-11-30, same round.
+  { group: "Masnoon Aimaal", key: "kohl_surma", label: "Kohl/Surma", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "oiling_hair", label: "Oiling Hair", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "sunnah_table_manners", label: "Sunnah Table Manners (Bismillah + Right Hand)", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "spreading_salaam", label: "Spreading Salaam", type: "bool", default: 0 },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.
