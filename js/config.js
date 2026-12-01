@@ -226,6 +226,7 @@ export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "sura
 export const NAWAFIL_FIELDS = [
   "tahajjud", "ishraq", "chasht", "awabin",
   "salat_tasbeeh", "tahiyyatul_wudu", "tahiyyatul_masjid",
+  "nafil_multiple_niyat",
 ];
 
 export const ZIKR_FIELDS = ["zikr_subah", "zikr_shaam", "zikr_bil_jahr", "munajat_faqeer"];
@@ -307,6 +308,7 @@ export const FIELD_SCHEMA = [
   { group: "Nawafil", key: "salat_tasbeeh", label: "Salat-ul-Tasbeeh", type: "bool", default: 0 },
   { group: "Nawafil", key: "tahiyyatul_wudu", label: "Tahiyyatul Wudu", type: "bool", default: 0 },
   { group: "Nawafil", key: "tahiyyatul_masjid", label: "Tahiyyatul Masjid", type: "bool", default: 0 },
+  { group: "Nawafil", key: "nafil_multiple_niyat", label: "2 Nafil with Multiple Niyat", type: "bool", default: 0 },
 
   { group: "Zikr", key: "zikr_subah", label: "Zikr Subah", type: "bool", default: 0 },
   { group: "Zikr", key: "zikr_shaam", label: "Zikr Shaam", type: "bool", default: 0 },
@@ -327,6 +329,7 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "surah_fatir_last_ruku", label: "Surah Fatir (Last Ruku)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "nazar_daily_duas", label: "Nazar & Other Daily Duas", type: "bool", default: 0 },
+  { group: "Extra Azkhar (no score/virtue)", key: "asma_ul_husna", label: "Asma-ul-Husna", type: "bool", default: 0 },
   // Kept last in the group (Nadeem's preference). step 10: each tap logs one full
   // recitation-batch rather than a single unit.
   { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
@@ -371,7 +374,7 @@ export const EXTRA_FIELDS = [
   "surah_qadr", "surah_fatir_last_ruku", "surah_ikhlas_count",
   // allahu_latif_count/rabbi_adkhilni_count moved out 2026-11-30 - now scored Tasbeehat
   // items (allahu_latif_am/pm, rabbi_adkhilni_am/pm), see TASBEEHAT_SESSION_FIELDS.
-  "qul_lan_yusibana", "nazar_daily_duas",
+  "qul_lan_yusibana", "nazar_daily_duas", "asma_ul_husna",
 ];
 
 // Physical health tracking - completely separate domain from religious practice, but
