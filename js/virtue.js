@@ -9,6 +9,7 @@ import {
   SLEEP_AZKHAR_FIELDS,
   MASNOON_AIMAAL_FIELDS,
   isFieldPresent,
+  isLegacyEntry,
 } from "./config.js";
 
 // A field with no data at all (e.g. a historical row from before it existed) scores 0,
@@ -24,10 +25,11 @@ function boolField(entry, field, donePoints) {
 // every negative one adds (as a positive magnitude) to totalSin.
 export function calculateDailyVirtue(entry, virtueConfig) {
   const breakdown = {};
+  const prayerTiers = isLegacyEntry(entry.date) ? virtueConfig.legacyPrayerTiers : virtueConfig.prayerTiers;
 
   for (const prayer of PRAYERS) {
     const tier = entry[`${prayer}_tier`];
-    breakdown[`${prayer}_tier`] = isFieldPresent(tier) ? (virtueConfig.prayerTiers[tier] ?? 0) : 0;
+    breakdown[`${prayer}_tier`] = isFieldPresent(tier) ? (prayerTiers[tier] ?? 0) : 0;
   }
 
   breakdown.quran_pages = isFieldPresent(entry.quran_pages) ? entry.quran_pages * virtueConfig.quranPerPage : 0;

@@ -1,9 +1,19 @@
-import { FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry } from "./config.js";
+import { FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry } from "./config.js";
 import { calculateDailyScore } from "./scoring.js";
 import { getEntry, saveEntry } from "./db.js";
 import { trySyncAll, requestBackgroundSync } from "./sync.js";
 
 const TIER_LABELS = {
+  1: "1 - Qaza",
+  2: "2 - Offered Alone",
+  3: "3 - Jamaat",
+  4: "4 - Aqamat",
+  5: "5 - Imamat",
+};
+
+// Shown only when opening a date before SCHEMA_CUTOVER_DATE, so old days display and
+// edit under the scale they were recorded with.
+const LEGACY_TIER_LABELS = {
   1: "1 - Qaza",
   2: "2 - Missed jamaat",
   3: "3 - Jamaat only",
@@ -14,8 +24,6 @@ const TIER_LABELS = {
   8: "8 - Imamat + 2/3",
   9: "9 - Full Imamat (3/3)",
 };
-
-const TIER_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const datePicker = document.getElementById("date-picker");
 const app = document.getElementById("app");
@@ -30,7 +38,7 @@ function todayISO() {
   return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
 }
 
-function fieldRow(field, value, onChange) {
+function fieldRow(field, value, onChange, tierLabels) {
   const row = document.createElement("div");
   row.className = "field-row";
 
@@ -42,10 +50,10 @@ function fieldRow(field, value, onChange) {
   if (field.type === "tier") {
     const select = document.createElement("select");
     select.className = "tier-select";
-    for (const tier of TIER_VALUES) {
+    for (const tier of Object.keys(tierLabels).map(Number)) {
       const opt = document.createElement("option");
       opt.value = tier;
-      opt.textContent = TIER_LABELS[tier];
+      opt.textContent = tierLabels[tier];
       if (tier === value) opt.selected = true;
       select.appendChild(opt);
     }
@@ -126,6 +134,7 @@ function fieldRow(field, value, onChange) {
 
 function renderForm(entry) {
   app.innerHTML = "";
+  const tierLabels = isLegacyEntry(entry.date) ? LEGACY_TIER_LABELS : TIER_LABELS;
   const groups = [];
   for (const field of FIELD_SCHEMA) {
     let group = groups.find((g) => g.name === field.group);
@@ -146,7 +155,7 @@ function renderForm(entry) {
       const row = fieldRow(field, entry[field.key], (newValue) => {
         entry[field.key] = newValue;
         saveEntry(entry); // save-as-you-go, not just on submit
-      });
+      }, tierLabels);
       fieldset.appendChild(row);
     }
 

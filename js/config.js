@@ -1,12 +1,34 @@
 // Mirrors the Score_Config sheet: every point value and field default lives here,
 // so rule changes (Nadeem: "more items will be added later") mean editing this file only.
 
+// Rule changes that would REINTERPRET already-stored values (not just add new fields)
+// only apply from this date on. The prayer tier scale went from 9 options to 5 here, and
+// stored codes 4-9 meant different things before - so an entry dated earlier is always
+// scored/rendered under the old rules (legacyPrayerTiers, LEGACY_ZIKR_FIELDS), even if
+// it's re-synced or backfilled later. Entries with no date (tests) use the current rules.
+export const SCHEMA_CUTOVER_DATE = "2026-12-01";
+
+export function isLegacyEntry(date) {
+  return typeof date === "string" && date !== "" && date < SCHEMA_CUTOVER_DATE;
+}
+
 // Virtue (sawab) values, separate from SCORE_CONFIG's motivational point scale.
 // Virtue and sin are summed as two SEPARATE totals, never netted against each other -
 // see js/virtue.js. Only prayer tier 1 (Qaza) and Hifazat "not protected" carry a sin
 // value; everything else is 0 when missed (no sin tracked, just no reward).
 export const VIRTUE_CONFIG = {
+  // 1-3 keep the same meaning and values as the legacy scale. 4/5 are TBD - Nadeem
+  // hasn't supplied values for Aqamat/Imamat on the new scale; floored at the Jamaat
+  // value since both are still prayed in jamaat (never invent a higher number).
   prayerTiers: {
+    1: -100000,               // Qaza (sin)
+    2: 700,                   // Offered alone
+    3: 700 * 27,              // Jamaat
+    4: 700 * 27,              // Aqamat - TBD
+    5: 700 * 27,              // Imamat - TBD
+  },
+  // Entries dated before SCHEMA_CUTOVER_DATE only.
+  legacyPrayerTiers: {
     1: -100000,               // Qaza (sin)
     2: 700,                   // missed jamaat (prayed alone)
     3: 700 * 27,              // Jamaat only
@@ -25,6 +47,9 @@ export const VIRTUE_CONFIG = {
     muawwidhatain_count: 2900,
     dua_after_namaz_count: 0, // can't be measured, per Nadeem
     allahuma_afini_count: 0, // TBD - ask Nadeem for a virtue value, same as surah_muzammil
+    miswak_before_namaz_count: 0, // TBD
+    takbeer_e_ula_count: 0, // TBD
+    saf_e_awwal_count: 0, // TBD
   },
   tasbeehatSession: {
     istighfar_am: 10000, istighfar_pm: 10000,
@@ -38,6 +63,9 @@ export const VIRTUE_CONFIG = {
     // convention Nadeem supplied in VIRTUE_VALUES_TEMPLATE.md (not a per-dua figure).
     allahu_latif_am: 10000, allahu_latif_pm: 10000,
     rabbi_adkhilni_am: 10000, rabbi_adkhilni_pm: 10000,
+    // manzil_am/manzil_pm deliberately absent -> 0 virtue via virtue.js's `?? 0`. Manzil
+    // carried explicit zero virtue when it lived in Zikr (Nadeem's call), and moving it to
+    // Tasbeehat (2026-12-01) didn't change that.
   },
   surah: {
     surah_yaseen: 3620 * 10,
@@ -88,7 +116,16 @@ export const VIRTUE_CONFIG = {
 };
 
 export const SCORE_CONFIG = {
+  // 5-option scale from 2026-12-01 (Nadeem simplified it from 9 to make entry quicker).
   prayerTiers: {
+    1: -20, // Qaza
+    2: -15, // Offered alone
+    3: 10,  // Jamaat (default)
+    4: 15,  // Aqamat
+    5: 20,  // Imamat
+  },
+  // Entries dated before SCHEMA_CUTOVER_DATE only - codes 4-9 meant different things.
+  legacyPrayerTiers: {
     1: -20, // Qaza
     2: -15, // missed jamaat
     3: 7,   // Jamaat only (default)
@@ -167,6 +204,9 @@ export const AZKHAR_COUNT_FIELDS = [
   "muawwidhatain_count",
   "dua_after_namaz_count",
   "allahuma_afini_count",
+  "miswak_before_namaz_count",
+  "takbeer_e_ula_count",
+  "saf_e_awwal_count",
 ];
 
 export const TASBEEHAT_SESSION_FIELDS = [
@@ -178,6 +218,7 @@ export const TASBEEHAT_SESSION_FIELDS = [
   "subhanallah_am", "subhanallah_pm",
   "allahu_latif_am", "allahu_latif_pm",
   "rabbi_adkhilni_am", "rabbi_adkhilni_pm",
+  "manzil_am", "manzil_pm",
 ];
 
 export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
@@ -187,7 +228,12 @@ export const NAWAFIL_FIELDS = [
   "salat_tasbeeh", "tahiyyatul_wudu", "tahiyyatul_masjid",
 ];
 
-export const ZIKR_FIELDS = ["zikr_subah", "zikr_shaam", "zikr_bil_jahr", "munajat_faqeer", "manzil"];
+export const ZIKR_FIELDS = ["zikr_subah", "zikr_shaam", "zikr_bil_jahr", "munajat_faqeer"];
+
+// Manzil moved to Tasbeehat (manzil_am/manzil_pm) on SCHEMA_CUTOVER_DATE. The old single
+// `manzil` field still scores under Zikr for entries dated before that, so historical
+// days keep their original score if re-synced or backfilled - and is ignored after it.
+export const LEGACY_ZIKR_FIELDS = ["manzil"];
 
 export const HIFAZAT_FIELDS = ["hifazat_tongue", "hifazat_ears", "hifazat_eyes"];
 
@@ -218,12 +264,15 @@ export const FIELD_SCHEMA = [
   { group: "Quran", key: "quran_pages", label: "Quran pages read", type: "int", default: 5, min: 0 },
   { group: "Quran", key: "ayaat_memorized", label: "Ayaat Memorized (Hifz)", type: "int", default: 0, min: 0 },
 
-  { group: "Azkhar (counts, 0-5)", key: "tasbeeh_fatima_count", label: "Tasbeeh Fatima", type: "count", default: 5, min: 0, max: 5 },
-  { group: "Azkhar (counts, 0-5)", key: "surah_duha_count", label: "Surah Duha", type: "count", default: 5, min: 0, max: 5 },
-  { group: "Azkhar (counts, 0-5)", key: "ya_latif_count", label: "Ya Latif", type: "count", default: 5, min: 0, max: 5 },
-  { group: "Azkhar (counts, 0-5)", key: "muawwidhatain_count", label: "Muawwidhatain", type: "count", default: 5, min: 0, max: 5 },
-  { group: "Azkhar (counts, 0-5)", key: "dua_after_namaz_count", label: "Dua After Namaz", type: "count", default: 5, min: 0, max: 5 },
-  { group: "Azkhar (counts, 0-5)", key: "allahuma_afini_count", label: "Allahumma 'Afini", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "tasbeeh_fatima_count", label: "Tasbeeh Fatima", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "surah_duha_count", label: "Surah Duha", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "ya_latif_count", label: "Ya Latif", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "muawwidhatain_count", label: "Muawwidhatain", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "dua_after_namaz_count", label: "Dua After Namaz", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "allahuma_afini_count", label: "Allahumma 'Afini", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "miswak_before_namaz_count", label: "Miswak Before Namaz", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "takbeer_e_ula_count", label: "Takbeer-e-Ula", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "saf_e_awwal_count", label: "Saf-e-Awwal", type: "count", default: 5, min: 0, max: 5 },
 
   { group: "Morning Tasbeehat", key: "istighfar_am", label: "Istighfar (300)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "durood_am", label: "Durood Shareef (300)", type: "bool", default: 0 },
@@ -233,6 +282,7 @@ export const FIELD_SCHEMA = [
   { group: "Morning Tasbeehat", key: "subhanallah_am", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "allahu_latif_am", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "rabbi_adkhilni_am", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "manzil_am", label: "Manzil", type: "bool", default: 0 },
 
   { group: "Evening Tasbeehat", key: "istighfar_pm", label: "Istighfar (300)", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "durood_pm", label: "Durood Shareef (300)", type: "bool", default: 0 },
@@ -242,6 +292,7 @@ export const FIELD_SCHEMA = [
   { group: "Evening Tasbeehat", key: "subhanallah_pm", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "allahu_latif_pm", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "rabbi_adkhilni_pm", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "manzil_pm", label: "Manzil", type: "bool", default: 0 },
 
   { group: "Surahs", key: "surah_yaseen", label: "Surah Yaseen", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_waqiah", label: "Surah Waqiah", type: "bool", default: 0 },
@@ -261,7 +312,6 @@ export const FIELD_SCHEMA = [
   { group: "Zikr", key: "zikr_shaam", label: "Zikr Shaam", type: "bool", default: 0 },
   { group: "Zikr", key: "zikr_bil_jahr", label: "Zikr Bil Jahr", type: "bool", default: 0 },
   { group: "Zikr", key: "munajat_faqeer", label: "Munajat Faqeer", type: "bool", default: 0 },
-  { group: "Zikr", key: "manzil", label: "Manzil", type: "bool", default: 0 },
 
   { group: "Hifazat", key: "hifazat_tongue", label: "Tongue", type: "bool", default: 1 },
   { group: "Hifazat", key: "hifazat_ears", label: "Ears", type: "bool", default: 1 },
@@ -275,10 +325,11 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "wa_iz_yarfa_ibrahim", label: "Wa Iz Yarfa Ibrahim (40x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_qadr", label: "Surah Qadr (11x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_fatir_last_ruku", label: "Surah Fatir (Last Ruku)", type: "bool", default: 0 },
-  // step 10: each tap logs one full recitation-batch rather than a single unit.
-  { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
-  // Added 2026-11-30.
   { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
+  { group: "Extra Azkhar (no score/virtue)", key: "nazar_daily_duas", label: "Nazar & Other Daily Duas", type: "bool", default: 0 },
+  // Kept last in the group (Nadeem's preference). step 10: each tap logs one full
+  // recitation-batch rather than a single unit.
+  { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
 
   // New scored category 2026-11-30 - bedtime adhkar/sunnah, same done/missed treatment
   // as Zikr/Nawafil (see SCORE_CONFIG.sleepAzkhar / VIRTUE_CONFIG.sleepAzkhar).
@@ -320,7 +371,7 @@ export const EXTRA_FIELDS = [
   "surah_qadr", "surah_fatir_last_ruku", "surah_ikhlas_count",
   // allahu_latif_count/rabbi_adkhilni_count moved out 2026-11-30 - now scored Tasbeehat
   // items (allahu_latif_am/pm, rabbi_adkhilni_am/pm), see TASBEEHAT_SESSION_FIELDS.
-  "qul_lan_yusibana",
+  "qul_lan_yusibana", "nazar_daily_duas",
 ];
 
 // Physical health tracking - completely separate domain from religious practice, but

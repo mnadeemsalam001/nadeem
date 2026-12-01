@@ -5,10 +5,12 @@ import {
   SURAH_FIELDS,
   NAWAFIL_FIELDS,
   ZIKR_FIELDS,
+  LEGACY_ZIKR_FIELDS,
   HIFAZAT_FIELDS,
   SLEEP_AZKHAR_FIELDS,
   MASNOON_AIMAAL_FIELDS,
   isFieldPresent,
+  isLegacyEntry,
 } from "./config.js";
 
 // A field with no data at all (e.g. a historical row from before it existed) scores 0,
@@ -31,12 +33,14 @@ function sumFields(entry, fields, breakdown, pointsFor) {
 export function calculateDailyScore(entry, config) {
   const breakdown = {};
   const categoryTotals = {};
+  const legacy = isLegacyEntry(entry.date);
+  const prayerTiers = legacy ? config.legacyPrayerTiers : config.prayerTiers;
 
   categoryTotals.prayers = sumFields(
     entry,
     PRAYERS.map((p) => `${p}_tier`),
     breakdown,
-    (tier) => config.prayerTiers[tier] ?? 0
+    (tier) => prayerTiers[tier] ?? 0
   );
 
   let sunnatPoints = 0;
@@ -92,7 +96,7 @@ export function calculateDailyScore(entry, config) {
   );
 
   categoryTotals.zikr = sumFields(
-    entry, ZIKR_FIELDS, breakdown,
+    entry, legacy ? ZIKR_FIELDS.concat(LEGACY_ZIKR_FIELDS) : ZIKR_FIELDS, breakdown,
     (done) => (done ? config.zikr.donePoints : config.zikr.missedPoints)
   );
 
