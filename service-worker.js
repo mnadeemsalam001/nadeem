@@ -1,7 +1,7 @@
 import { trySyncAll } from "./js/sync.js";
 import { SYNC_TAG } from "./js/app-config.js";
 
-const CACHE_NAME = "naiki-tracker-v17";
+const CACHE_NAME = "naiki-tracker-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,9 +18,15 @@ const APP_SHELL = [
   "./icons/icon-512.png",
 ];
 
+// cache: "reload" bypasses the browser's HTTP cache (GitHub Pages sends max-age=600).
+// Without it, an install right after a deploy can mix fresh and up-to-10-min-stale files
+// into one cache - on 2026-12-01 that paired a new scoring.js with an old config.js and
+// the app rendered a blank screen until the next version.
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 

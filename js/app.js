@@ -207,7 +207,9 @@ submitBtn.addEventListener("click", () => handleSubmit());
 window.addEventListener("online", () => trySyncAll());
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("service-worker.js", { type: "module" }).catch((err) => {
+  // updateViaCache "none": update checks fetch the service worker AND its imported modules
+  // fresh, so a stale HTTP-cached module can't break a new worker's install.
+  navigator.serviceWorker.register("service-worker.js", { type: "module", updateViaCache: "none" }).catch((err) => {
     console.warn("Service worker registration failed", err);
   });
 }
