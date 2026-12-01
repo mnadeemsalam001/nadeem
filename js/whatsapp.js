@@ -1,12 +1,13 @@
 import { isFieldPresent } from "./config.js";
 
 // Builds Nadeem's daily WhatsApp report (Urdu) from one day's entry. Labels, emojis and
-// tab spacing mirror the message he already sends by hand. Lines the app doesn't track
-// (chilla/day number, Surah Kahf, dua after tahajjud, asma-ul-husna, akhlaq dua, sleep
-// and wake times) are left with an empty status so he can fill them in before sending.
+// tab spacing mirror the message he already sends by hand. Every status line is ✅ or ➖
+// (his marker for not done) - including items the app doesn't track (Surah Kahf, dua after
+// tahajjud, asma-ul-husna, akhlaq dua), which default to ➖ for him to flip when done.
+// Free-text values the app can't know (chilla/day number, sleep and wake times) stay blank.
 
 const DONE = "✅";
-const MISSED = "❌";
+const MISSED = "➖";
 
 const URDU_MONTHS = [
   "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
@@ -14,13 +15,13 @@ const URDU_MONTHS = [
 ];
 
 function bool(key) {
-  return (entry) => (isFieldPresent(entry[key]) ? (entry[key] ? DONE : MISSED) : "");
+  return (entry) => (entry[key] ? DONE : MISSED);
 }
 
 // Tier 3+ is "with jamaat" on both the current scale (Jamaat/Aqamat/Imamat) and the
 // pre-2026-12-01 scale (Jamaat and every Jamaat/Imamat variant); 1-2 are Qaza/alone.
 function prayer(key) {
-  return (entry) => (isFieldPresent(entry[key]) ? (entry[key] >= 3 ? DONE : MISSED) : "");
+  return (entry) => (entry[key] >= 3 ? DONE : MISSED);
 }
 
 function keycap(key) {
@@ -28,6 +29,7 @@ function keycap(key) {
 }
 
 const blank = () => "";
+const notTracked = () => MISSED;
 
 function formatDate(date) {
   if (!date) return "";
@@ -56,7 +58,7 @@ const LINES = [
   ["🔹سورہ ملک\t\t", bool("surah_mulk")],
   ["🔹سورہ السجدة\t\t", bool("surah_sajdah")],
   ["", quranLine],
-  ["🔹سورہ الكهف\t\t", blank],
+  ["🔹سورہ الكهف\t\t", notTracked],
   ["🔴 ذکر صبح\t\t", bool("zikr_subah")],
   ["🔺 استغفار 300\t\t", bool("istighfar_am")],
   ["🔺درود شریف 300\t\t", bool("durood_am")],
@@ -72,16 +74,16 @@ const LINES = [
   ["🟩 چاشت\t\t", bool("chasht")],
   ["🟩 اوابین\t\t", bool("awabin")],
   ["⚫ دعائیں\t\t", blank],
-  ["◼️ تہجد کے بعد دعا\t\t", blank],
+  ["◼️ تہجد کے بعد دعا\t\t", notTracked],
   ["◼️ مناجات فقیر\t", bool("munajat_faqeer")],
   ["🔺  ذکر بالجہر 12 تسبیحات ", bool("zikr_bil_jahr")],
   ["◼️ زبان کی حفاظت\t\t", bool("hifazat_tongue")],
   ["◼️ کان کی حفاظت\t\t", bool("hifazat_ears")],
   ["◼️ آنکھوں کی حفاظت\t\t", bool("hifazat_eyes")],
   ["🔸مسواک\t\t", bool("miswak")],
-  ["🔸 اسماء حسنیٰ ", blank],
+  ["🔸 اسماء حسنیٰ ", notTracked],
   ["🔸 خوشبو ", bool("perfume")],
-  ["🔸 اِخلاق کی دعا ", blank],
+  ["🔸 اِخلاق کی دعا ", notTracked],
   ["🟤 سونے اور جاگنے کا وقت\t", blank],
 ];
 
