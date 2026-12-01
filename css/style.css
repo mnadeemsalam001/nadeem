@@ -225,3 +225,18 @@ select.tier-select {
 #submit-btn:active {
   transform: scale(0.98);
 }
+
+#whatsapp-btn {
+  background: #25d366;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#whatsapp-btn:active {
+  transform: scale(0.98);
+}

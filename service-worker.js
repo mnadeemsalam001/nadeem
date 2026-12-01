@@ -1,7 +1,7 @@
 import { trySyncAll } from "./js/sync.js";
 import { SYNC_TAG } from "./js/app-config.js";
 
-const CACHE_NAME = "naiki-tracker-v18";
+const CACHE_NAME = "naiki-tracker-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./js/db.js",
   "./js/sync.js",
   "./js/app-config.js",
+  "./js/whatsapp.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
 ];

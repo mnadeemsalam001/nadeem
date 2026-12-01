@@ -2,6 +2,7 @@ import { FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry } from "./
 import { calculateDailyScore } from "./scoring.js";
 import { getEntry, saveEntry } from "./db.js";
 import { trySyncAll, requestBackgroundSync } from "./sync.js";
+import { buildWhatsAppMessage } from "./whatsapp.js";
 
 const TIER_LABELS = {
   1: "1 - Qaza",
@@ -28,6 +29,7 @@ const LEGACY_TIER_LABELS = {
 const datePicker = document.getElementById("date-picker");
 const app = document.getElementById("app");
 const submitBtn = document.getElementById("submit-btn");
+const whatsappBtn = document.getElementById("whatsapp-btn");
 const statusLine = document.getElementById("status-line");
 
 let currentEntry = null;
@@ -202,8 +204,16 @@ async function handleSubmit() {
   }
 }
 
+// No phone number in the link: this repo is public, so the recipient is picked inside
+// WhatsApp instead of being hardcoded here.
+function handleWhatsApp() {
+  const url = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(currentEntry))}`;
+  if (!window.open(url, "_blank")) window.location.href = url;
+}
+
 datePicker.addEventListener("change", () => loadDate(datePicker.value));
 submitBtn.addEventListener("click", () => handleSubmit());
+whatsappBtn.addEventListener("click", () => handleWhatsApp());
 window.addEventListener("online", () => trySyncAll());
 
 if ("serviceWorker" in navigator) {
