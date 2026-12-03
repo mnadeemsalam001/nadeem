@@ -1,30 +1,12 @@
-import { FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry } from "./config.js";
+import {
+  FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry,
+  PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
+} from "./config.js";
 import { calculateDailyScore } from "./scoring.js";
 import { getEntry, saveEntry } from "./db.js";
 import { trySyncAll, requestBackgroundSync } from "./sync.js";
 import { buildWhatsAppMessage } from "./whatsapp.js";
 
-const TIER_LABELS = {
-  1: "1 - Qaza",
-  2: "2 - Offered Alone",
-  3: "3 - Jamaat",
-  4: "4 - Aqamat",
-  5: "5 - Imamat",
-};
-
-// Shown only when opening a date before SCHEMA_CUTOVER_DATE, so old days display and
-// edit under the scale they were recorded with.
-const LEGACY_TIER_LABELS = {
-  1: "1 - Qaza",
-  2: "2 - Missed jamaat",
-  3: "3 - Jamaat only",
-  4: "4 - Jamaat + 1/3",
-  5: "5 - Jamaat + 2/3",
-  6: "6 - Full Jamaat (3/3)",
-  7: "7 - Imamat + 1/3",
-  8: "8 - Imamat + 2/3",
-  9: "9 - Full Imamat (3/3)",
-};
 
 const datePicker = document.getElementById("date-picker");
 const app = document.getElementById("app");
@@ -136,7 +118,7 @@ function fieldRow(field, value, onChange, tierLabels) {
 
 function renderForm(entry) {
   app.innerHTML = "";
-  const tierLabels = isLegacyEntry(entry.date) ? LEGACY_TIER_LABELS : TIER_LABELS;
+  const tierLabels = isLegacyEntry(entry.date) ? LEGACY_PRAYER_TIER_LABELS : PRAYER_TIER_LABELS;
   const groups = [];
   for (const field of FIELD_SCHEMA) {
     let group = groups.find((g) => g.name === field.group);
