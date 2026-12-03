@@ -145,6 +145,8 @@ export const VIRTUE_CONFIG = {
     no_taunt_anger: 0,
     dress_beautifully: 0,
     ask_routine: 0,
+    birr_ul_walidain: 0,
+    help_house_chores: 0,
   },
 };
 
@@ -226,10 +228,15 @@ export const SCORE_CONFIG = {
     donePoints: 5,
     missedPoints: 0,
   },
-  // Nadeem 2026-12-03: "score it like masnoon aimaal" - +5 done, 0 missed.
+  // Nadeem 2026-12-03: every item +5 done, 0 missed - except the ones in
+  // missedPenalty, which cost -10 when missed.
   haqooqUlIbaad: {
     donePoints: 5,
     missedPoints: 0,
+    missedPenalty: {
+      birr_ul_walidain: -10,
+      no_taunt_anger: -10,
+    },
   },
 };
 
@@ -295,6 +302,7 @@ export const MASNOON_AIMAAL_FIELDS = [
 export const HAQOOQ_UL_IBAAD_FIELDS = [
   "entering_home_happily", "express_love", "soft_touch", "quality_time",
   "no_taunt_anger", "dress_beautifully", "ask_routine",
+  "birr_ul_walidain", "help_house_chores",
 ];
 
 // Drives form rendering and default values. Each entry: key, label, control type, default.
@@ -408,9 +416,13 @@ export const FIELD_SCHEMA = [
   { group: "Haqooq-ul-Ibaad", key: "express_love", label: "Express Love", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "soft_touch", label: "Soft Touch", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "quality_time", label: "Quality Time", type: "bool", default: 0 },
-  { group: "Haqooq-ul-Ibaad", key: "no_taunt_anger", label: "No Taunt/Anger", type: "bool", default: 0 },
+  // Default ON like Hifazat: it's an avoidance item and missing it costs -10, so switch it
+  // off on a day it slipped rather than on every good day.
+  { group: "Haqooq-ul-Ibaad", key: "no_taunt_anger", label: "No Taunt/Anger", type: "bool", default: 1 },
   { group: "Haqooq-ul-Ibaad", key: "dress_beautifully", label: "Dress Beautifully", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "ask_routine", label: "Ask About Their Routine", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "birr_ul_walidain", label: "Birr-ul-Walidain", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "help_house_chores", label: "Help with House Chores", type: "bool", default: 0 },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.

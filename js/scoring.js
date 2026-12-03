@@ -20,7 +20,7 @@ function sumFields(entry, fields, breakdown, pointsFor) {
   let subtotal = 0;
   for (const field of fields) {
     const raw = entry[field];
-    const points = isFieldPresent(raw) ? pointsFor(raw) : 0;
+    const points = isFieldPresent(raw) ? pointsFor(raw, field) : 0;
     breakdown[field] = points;
     subtotal += points;
   }
@@ -118,7 +118,8 @@ export function calculateDailyScore(entry, config) {
 
   categoryTotals.haqooq_ul_ibaad = sumFields(
     entry, HAQOOQ_UL_IBAAD_FIELDS, breakdown,
-    (done) => (done ? config.haqooqUlIbaad.donePoints : config.haqooqUlIbaad.missedPoints)
+    (done, field) => (done ? config.haqooqUlIbaad.donePoints
+      : config.haqooqUlIbaad.missedPenalty?.[field] ?? config.haqooqUlIbaad.missedPoints)
   );
 
   const total = Object.values(categoryTotals).reduce((sum, n) => sum + n, 0);
