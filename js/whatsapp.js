@@ -1,14 +1,14 @@
-import { isFieldPresent } from "./config.js";
+import { isFieldPresent, isFriday } from "./config.js";
 
 // Builds Nadeem's daily WhatsApp report (Urdu) from one day's entry. Labels, emojis and
 // tab spacing mirror the message he already sends by hand. Status is ✅ done / ❌ not done.
-// The one exception is Surah Kahf: not tracked in the app (mostly a Friday recitation), so
-// it defaults to ➖ for him to flip. Free-text values the app can't know (chilla/day
+// The one exception is Surah Kahf (a Friday recitation): ✅ if done, ❌ if missed on a
+// Friday, ➖ on any other day. Free-text values the app can't know (chilla/day
 // number, sleep and wake times) stay blank.
 
 const DONE = "✅";
 const MISSED = "❌";
-const KAHF_DEFAULT = "➖";
+const NOT_DUE = "➖";
 
 const URDU_MONTHS = [
   "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
@@ -30,7 +30,7 @@ function keycap(key) {
 }
 
 const blank = () => "";
-const kahf = () => KAHF_DEFAULT;
+const kahf = (entry) => (entry.surah_kahf ? DONE : isFriday(entry.date) ? MISSED : NOT_DUE);
 
 function formatDate(date) {
   if (!date) return "";

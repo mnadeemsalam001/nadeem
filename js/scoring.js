@@ -10,9 +10,14 @@ import {
   SLEEP_AZKHAR_FIELDS,
   MASNOON_AIMAAL_FIELDS,
   HAQOOQ_UL_IBAAD_FIELDS,
+  QURAN_TOGGLE_FIELDS,
+  FIELD_SCHEMA,
   isFieldPresent,
   isLegacyEntry,
+  isFriday,
 } from "./config.js";
+
+const FRIDAY_ONLY = new Set(FIELD_SCHEMA.filter((f) => f.fridayOnly).map((f) => f.key));
 
 // A field with no data at all (e.g. a historical row from before it existed) scores 0,
 // not the "missed" penalty - only an explicit 0/false counts as missed.
@@ -74,7 +79,12 @@ export function calculateDailyScore(entry, config) {
   }
   breakdown.ayaat_memorized = ayaatPoints;
 
-  categoryTotals.quran = quranPoints + ayaatPoints;
+  const quranToggles = sumFields(
+    entry, QURAN_TOGGLE_FIELDS, breakdown,
+    (done) => (done ? config.quranToggles.donePoints : config.quranToggles.missedPoints)
+  );
+
+  categoryTotals.quran = quranPoints + ayaatPoints + quranToggles;
 
   categoryTotals.azkhar_counts = sumFields(
     entry, AZKHAR_COUNT_FIELDS, breakdown,
@@ -86,8 +96,10 @@ export function calculateDailyScore(entry, config) {
     (done) => (done ? config.tasbeehatSession.donePoints : config.tasbeehatSession.missedPoints)
   );
 
+  // Friday-only surahs (Kahf) are left out on other days, so they score 0 then.
+  const friday = isFriday(entry.date);
   categoryTotals.surahs = sumFields(
-    entry, SURAH_FIELDS, breakdown,
+    entry, SURAH_FIELDS.filter((f) => friday || !FRIDAY_ONLY.has(f)), breakdown,
     (done) => (done ? config.surah.donePoints : config.surah.missedPoints)
   );
 

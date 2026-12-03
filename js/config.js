@@ -12,6 +12,14 @@ export function isLegacyEntry(date) {
   return typeof date === "string" && date !== "" && date < SCHEMA_CUTOVER_DATE;
 }
 
+// Fields marked `fridayOnly` (Surah Kahf) only score on Fridays; any other day they
+// score 0 whether ticked or not. Entries with no date (tests) count as non-Friday.
+export function isFriday(date) {
+  if (typeof date !== "string" || date === "") return false;
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 5;
+}
+
 // Display labels for the prayer tier dropdown (and the Daily_Report sheet).
 export const PRAYER_TIER_LABELS = {
   1: "1 - Qaza",
@@ -73,6 +81,7 @@ export const VIRTUE_CONFIG = {
     miswak_before_namaz_count: 0, // TBD
     takbeer_e_ula_count: 0, // TBD
     saf_e_awwal_count: 0, // TBD
+    azaan_response_count: 0, // TBD
   },
   tasbeehatSession: {
     istighfar_am: 10000, istighfar_pm: 10000,
@@ -125,6 +134,7 @@ export const VIRTUE_CONFIG = {
     dua_sleep_masnoon: 0,
     wudu_before_sleep: 0,
     tawbah_before_sleep: 0,
+    muhasaba_before_sleep: 0, // TBD
   },
   // New category 2026-11-30. Same "TBD/0" treatment as sleepAzkhar above.
   masnoonAimaal: {
@@ -147,6 +157,10 @@ export const VIRTUE_CONFIG = {
     ask_routine: 0,
     birr_ul_walidain: 0,
     help_house_chores: 0,
+    time_with_kids: 0,
+    forgive_mistakes: 0,
+    dua_spouse_children: 0,
+    daily_sadaqah: 0,
   },
 };
 
@@ -182,6 +196,12 @@ export const SCORE_CONFIG = {
   ayaatMemorized: {
     perAyatPoints: 3,
     zeroAyaatPoints: -15,
+  },
+  // Hifz revision + Tafseer/Translation toggles (2026-12-03). Quran had no toggles to
+  // copy, so they use the Surahs scale (+5 done / -2 missed) - the closest Quran item.
+  quranToggles: {
+    donePoints: 5,
+    missedPoints: -2,
   },
   // 12 Sunnat as a single 0-12 count, not 12 separate toggles. Each offered = +2, each
   // missed = -6 (asymmetric, same spirit as the prayer tiers' reward/penalty split).
@@ -252,6 +272,7 @@ export const AZKHAR_COUNT_FIELDS = [
   "miswak_before_namaz_count",
   "takbeer_e_ula_count",
   "saf_e_awwal_count",
+  "azaan_response_count",
 ];
 
 export const TASBEEHAT_SESSION_FIELDS = [
@@ -266,7 +287,9 @@ export const TASBEEHAT_SESSION_FIELDS = [
   "manzil_am", "manzil_pm",
 ];
 
-export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
+export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil", "surah_kahf"];
+
+export const QURAN_TOGGLE_FIELDS = ["hifz_revision", "tafseer_translation"];
 
 export const NAWAFIL_FIELDS = [
   "tahajjud", "ishraq", "chasht", "awabin",
@@ -281,7 +304,7 @@ export const ZIKR_FIELDS = ["zikr_subah", "zikr_shaam", "zikr_bil_jahr", "munaja
 // days keep their original score if re-synced or backfilled - and is ignored after it.
 export const LEGACY_ZIKR_FIELDS = ["manzil"];
 
-export const HIFAZAT_FIELDS = ["hifazat_tongue", "hifazat_ears", "hifazat_eyes"];
+export const HIFAZAT_FIELDS = ["hifazat_tongue", "hifazat_ears", "hifazat_eyes", "hifazat_heart", "hifazat_time"];
 
 export const SLEEP_AZKHAR_FIELDS = [
   "tasbeeh_fatima_sleep",
@@ -291,6 +314,7 @@ export const SLEEP_AZKHAR_FIELDS = [
   "dua_sleep_masnoon",
   "wudu_before_sleep",
   "tawbah_before_sleep",
+  "muhasaba_before_sleep",
 ];
 
 export const MASNOON_AIMAAL_FIELDS = [
@@ -303,6 +327,7 @@ export const HAQOOQ_UL_IBAAD_FIELDS = [
   "entering_home_happily", "express_love", "soft_touch", "quality_time",
   "no_taunt_anger", "dress_beautifully", "ask_routine",
   "birr_ul_walidain", "help_house_chores",
+  "time_with_kids", "forgive_mistakes", "dua_spouse_children", "daily_sadaqah",
 ];
 
 // Drives form rendering and default values. Each entry: key, label, control type, default.
@@ -318,6 +343,8 @@ export const FIELD_SCHEMA = [
 
   { group: "Quran", key: "quran_pages", label: "Quran pages read", type: "int", default: 5, min: 0 },
   { group: "Quran", key: "ayaat_memorized", label: "Ayaat Memorized (Hifz)", type: "int", default: 0, min: 0 },
+  { group: "Quran", key: "hifz_revision", label: "Hifz Revision (Muraja'ah)", type: "bool", default: 0 },
+  { group: "Quran", key: "tafseer_translation", label: "Tafseer / Translation", type: "bool", default: 0 },
 
   { group: "Namaz Azkhar (counts, 0-5)", key: "tasbeeh_fatima_count", label: "Tasbeeh Fatima", type: "count", default: 5, min: 0, max: 5 },
   { group: "Namaz Azkhar (counts, 0-5)", key: "surah_duha_count", label: "Surah Duha", type: "count", default: 5, min: 0, max: 5 },
@@ -328,6 +355,7 @@ export const FIELD_SCHEMA = [
   { group: "Namaz Azkhar (counts, 0-5)", key: "miswak_before_namaz_count", label: "Miswak Before Namaz", type: "count", default: 5, min: 0, max: 5 },
   { group: "Namaz Azkhar (counts, 0-5)", key: "takbeer_e_ula_count", label: "Takbeer-e-Ula", type: "count", default: 5, min: 0, max: 5 },
   { group: "Namaz Azkhar (counts, 0-5)", key: "saf_e_awwal_count", label: "Saf-e-Awwal", type: "count", default: 5, min: 0, max: 5 },
+  { group: "Namaz Azkhar (counts, 0-5)", key: "azaan_response_count", label: "Answer Azaan + Dua After", type: "count", default: 5, min: 0, max: 5 },
 
   { group: "Morning Tasbeehat", key: "istighfar_am", label: "Istighfar (300)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "durood_am", label: "Durood Shareef (300)", type: "bool", default: 0 },
@@ -354,6 +382,7 @@ export const FIELD_SCHEMA = [
   { group: "Surahs", key: "surah_mulk", label: "Surah Mulk", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_sajdah", label: "Surah Sajdah", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_muzammil", label: "Surah Muzammil", type: "bool", default: 0 },
+  { group: "Surahs", key: "surah_kahf", label: "Surah Kahf (Friday)", type: "bool", default: 0, fridayOnly: true },
 
   { group: "Nawafil", key: "tahajjud", label: "Tahajjud", type: "bool", default: 0 },
   { group: "Nawafil", key: "ishraq", label: "Ishraq", type: "bool", default: 0 },
@@ -372,6 +401,8 @@ export const FIELD_SCHEMA = [
   { group: "Hifazat", key: "hifazat_tongue", label: "Tongue", type: "bool", default: 1 },
   { group: "Hifazat", key: "hifazat_ears", label: "Ears", type: "bool", default: 1 },
   { group: "Hifazat", key: "hifazat_eyes", label: "Eyes", type: "bool", default: 1 },
+  { group: "Hifazat", key: "hifazat_heart", label: "Heart (no envy/grudge/suspicion)", type: "bool", default: 1 },
+  { group: "Hifazat", key: "hifazat_time", label: "Time (no wasted screen time)", type: "bool", default: 1 },
 
   // Extra azkhar with no score/virtue impact at all (see EXTRA_FIELDS below) - tracked
   // for the record only, missing them carries no penalty of any kind.
@@ -399,6 +430,7 @@ export const FIELD_SCHEMA = [
   { group: "Azkhar Before Sleep", key: "dua_sleep_masnoon", label: "Masnoon Dua of Sleep", type: "bool", default: 0 },
   { group: "Azkhar Before Sleep", key: "wudu_before_sleep", label: "Wudu Before Sleep", type: "bool", default: 0 },
   { group: "Azkhar Before Sleep", key: "tawbah_before_sleep", label: "Tawbah Before Sleep", type: "bool", default: 0 },
+  { group: "Azkhar Before Sleep", key: "muhasaba_before_sleep", label: "Muhasaba + Forgive Everyone", type: "bool", default: 0 },
 
   // New scored category 2026-11-30 - daily Sunnah grooming/etiquette acts, same
   // done/missed treatment as Nawafil (see SCORE_CONFIG.masnoonAimaal).
@@ -423,6 +455,10 @@ export const FIELD_SCHEMA = [
   { group: "Haqooq-ul-Ibaad", key: "ask_routine", label: "Ask About Their Routine", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "birr_ul_walidain", label: "Birr-ul-Walidain", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "help_house_chores", label: "Help with House Chores", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "time_with_kids", label: "Time with Kids", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "forgive_mistakes", label: "Forgive Mistakes", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "dua_spouse_children", label: "Dua for Spouse & Children", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "daily_sadaqah", label: "Daily Sadaqah", type: "bool", default: 0 },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.

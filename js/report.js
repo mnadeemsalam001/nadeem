@@ -1,5 +1,5 @@
 import {
-  FIELD_SCHEMA, isFieldPresent, isLegacyEntry,
+  FIELD_SCHEMA, isFieldPresent, isLegacyEntry, isFriday,
   PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
 } from "./config.js";
 
@@ -10,10 +10,12 @@ import {
 
 const DONE = "✅";
 const MISSED = "❌";
+const NOT_DUE = "➖"; // Friday-only item on another day
 
 function cellValue(field, entry) {
   const value = entry[field.key];
   if (!isFieldPresent(value)) return "";
+  if (field.fridayOnly && !value && !isFriday(entry.date)) return NOT_DUE;
   if (field.type === "bool") return value ? DONE : MISSED;
   if (field.type === "tier") {
     const labels = isLegacyEntry(entry.date) ? LEGACY_PRAYER_TIER_LABELS : PRAYER_TIER_LABELS;
