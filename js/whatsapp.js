@@ -1,14 +1,14 @@
 import { isFieldPresent } from "./config.js";
 
 // Builds Nadeem's daily WhatsApp report (Urdu) from one day's entry. Labels, emojis and
-// tab spacing mirror the message he already sends by hand. Status is ✅ done / ➖ not done,
-// except a farz prayer not prayed with jamaat (alone or Qaza), which is ❌. Surah Kahf isn't
-// tracked in the app and defaults to ➖ for him to flip. Free-text values the app can't
-// know (chilla/day number, sleep and wake times) stay blank.
+// tab spacing mirror the message he already sends by hand. Status is ✅ done / ❌ not done.
+// The one exception is Surah Kahf: not tracked in the app (mostly a Friday recitation), so
+// it defaults to ➖ for him to flip. Free-text values the app can't know (chilla/day
+// number, sleep and wake times) stay blank.
 
 const DONE = "✅";
-const MISSED = "➖";
-const PRAYER_MISSED = "❌";
+const MISSED = "❌";
+const KAHF_DEFAULT = "➖";
 
 const URDU_MONTHS = [
   "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
@@ -22,7 +22,7 @@ function bool(key) {
 // Tier 3+ is "with jamaat" on both the current scale (Jamaat/Aqamat/Imamat) and the
 // pre-2026-12-01 scale (Jamaat and every Jamaat/Imamat variant); 1-2 are Qaza/alone.
 function prayer(key) {
-  return (entry) => (entry[key] >= 3 ? DONE : PRAYER_MISSED);
+  return (entry) => (entry[key] >= 3 ? DONE : MISSED);
 }
 
 function keycap(key) {
@@ -30,7 +30,7 @@ function keycap(key) {
 }
 
 const blank = () => "";
-const notTracked = () => MISSED;
+const kahf = () => KAHF_DEFAULT;
 
 function formatDate(date) {
   if (!date) return "";
@@ -59,7 +59,7 @@ const LINES = [
   ["🔹سورہ ملک\t\t", bool("surah_mulk")],
   ["🔹سورہ السجدة\t\t", bool("surah_sajdah")],
   ["", quranLine],
-  ["🔹سورہ الكهف\t\t", notTracked],
+  ["🔹سورہ الكهف\t\t", kahf],
   ["🔴 ذکر صبح\t\t", bool("zikr_subah")],
   ["🔺 استغفار 300\t\t", bool("istighfar_am")],
   ["🔺درود شریف 300\t\t", bool("durood_am")],
