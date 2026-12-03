@@ -2,6 +2,7 @@ import { getUnsyncedEntries, markSynced } from "./db.js";
 import { SYNC_ENDPOINT_URL, SYNC_SECRET, SYNC_TAG } from "./app-config.js";
 import { calculateDailyScore } from "./scoring.js";
 import { SCORE_CONFIG } from "./config.js";
+import { buildDailyReport } from "./whatsapp.js";
 
 // Virtue/sin tracking is paused (Virtues sheet removed) - js/virtue.js and
 // VIRTUE_CONFIG are kept as-is for when it's re-enabled, just not called from here.
@@ -15,6 +16,7 @@ async function postEntry(entry) {
       secret: SYNC_SECRET,
       total_score: total,
       category_scores: categoryTotals,
+      report: buildDailyReport(entry),
     }),
   });
   if (!res.ok) throw new Error(`Sync failed: ${res.status}`);
