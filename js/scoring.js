@@ -9,6 +9,7 @@ import {
   HIFAZAT_FIELDS,
   SLEEP_AZKHAR_FIELDS,
   MASNOON_AIMAAL_FIELDS,
+  HAQOOQ_UL_IBAAD_FIELDS,
   isFieldPresent,
   isLegacyEntry,
 } from "./config.js";
@@ -113,6 +114,11 @@ export function calculateDailyScore(entry, config) {
   categoryTotals.masnoon_aimaal = sumFields(
     entry, MASNOON_AIMAAL_FIELDS, breakdown,
     (done) => (done ? config.masnoonAimaal.donePoints : config.masnoonAimaal.missedPoints)
+  );
+
+  categoryTotals.haqooq_ul_ibaad = sumFields(
+    entry, HAQOOQ_UL_IBAAD_FIELDS, breakdown,
+    (done) => (done ? config.haqooqUlIbaad.donePoints : config.haqooqUlIbaad.missedPoints)
   );
 
   const total = Object.values(categoryTotals).reduce((sum, n) => sum + n, 0);

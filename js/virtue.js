@@ -8,6 +8,7 @@ import {
   HIFAZAT_FIELDS,
   SLEEP_AZKHAR_FIELDS,
   MASNOON_AIMAAL_FIELDS,
+  HAQOOQ_UL_IBAAD_FIELDS,
   isFieldPresent,
   isLegacyEntry,
 } from "./config.js";
@@ -68,6 +69,10 @@ export function calculateDailyVirtue(entry, virtueConfig) {
 
   for (const field of MASNOON_AIMAAL_FIELDS) {
     breakdown[field] = boolField(entry, field, virtueConfig.masnoonAimaal[field] ?? 0);
+  }
+
+  for (const field of HAQOOQ_UL_IBAAD_FIELDS) {
+    breakdown[field] = boolField(entry, field, virtueConfig.haqooqUlIbaad[field] ?? 0);
   }
 
   let totalVirtue = 0;

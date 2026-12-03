@@ -43,7 +43,7 @@ function fieldRow(field, value, onChange, tierLabels) {
     }
     select.addEventListener("change", () => onChange(Number(select.value)));
     row.appendChild(select);
-  } else if (field.type === "count" || field.type === "int") {
+  } else if (field.type === "count" || field.type === "int" || field.stepper) {
     const stepper = document.createElement("div");
     stepper.className = "stepper";
     const step = field.step ?? 1;

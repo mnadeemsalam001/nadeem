@@ -136,6 +136,16 @@ export const VIRTUE_CONFIG = {
     sunnah_table_manners: 0,
     spreading_salaam: 0,
   },
+  // New category 2026-12-03. Same "TBD/0" treatment as masnoonAimaal above.
+  haqooqUlIbaad: {
+    entering_home_happily: 0,
+    express_love: 0,
+    soft_touch: 0,
+    quality_time: 0,
+    no_taunt_anger: 0,
+    dress_beautifully: 0,
+    ask_routine: 0,
+  },
 };
 
 export const SCORE_CONFIG = {
@@ -216,6 +226,11 @@ export const SCORE_CONFIG = {
     donePoints: 5,
     missedPoints: 0,
   },
+  // Nadeem 2026-12-03: "score it like masnoon aimaal" - +5 done, 0 missed.
+  haqooqUlIbaad: {
+    donePoints: 5,
+    missedPoints: 0,
+  },
 };
 
 export const PRAYERS = ["fajr", "zuhr", "asr", "maghrib", "isha"];
@@ -276,7 +291,15 @@ export const MASNOON_AIMAAL_FIELDS = [
   "kohl_surma", "oiling_hair", "sunnah_table_manners", "spreading_salaam",
 ];
 
+// Rights of family/people at home - a good home environment and relationships.
+export const HAQOOQ_UL_IBAAD_FIELDS = [
+  "entering_home_happily", "express_love", "soft_touch", "quality_time",
+  "no_taunt_anger", "dress_beautifully", "ask_routine",
+];
+
 // Drives form rendering and default values. Each entry: key, label, control type, default.
+// Labels can be renamed freely; keys can't (they are Daily_Log column names).
+// `stepper: true` shows +/- buttons for a "number" field instead of a typed box.
 export const FIELD_SCHEMA = [
   { group: "Prayers", key: "fajr_tier", label: "Fajr", type: "tier", default: 3 },
   { group: "Prayers", key: "zuhr_tier", label: "Zuhr", type: "tier", default: 3 },
@@ -353,6 +376,8 @@ export const FIELD_SCHEMA = [
   { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "nazar_daily_duas", label: "Nazar & Other Daily Duas", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "asma_ul_husna", label: "Asma-ul-Husna", type: "bool", default: 0 },
+  // One tap = 100 recitations.
+  { group: "Extra Azkhar (no score/virtue)", key: "durood_shareef_count", label: "Durood Shareef (count)", type: "int", default: 0, min: 0, step: 100 },
   // Kept last in the group (Nadeem's preference). step 10: each tap logs one full
   // recitation-batch rather than a single unit.
   { group: "Extra Azkhar (no score/virtue)", key: "surah_ikhlas_count", label: "Surah Ikhlas (reads today)", type: "int", default: 0, min: 0, step: 10 },
@@ -378,13 +403,22 @@ export const FIELD_SCHEMA = [
   { group: "Masnoon Aimaal", key: "sunnah_table_manners", label: "Sunnah Table Manners (Bismillah + Right Hand)", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "spreading_salaam", label: "Spreading Salaam", type: "bool", default: 0 },
 
+  // New scored category 2026-12-03 - same +5/0 scoring as Masnoon Aimaal.
+  { group: "Haqooq-ul-Ibaad", key: "entering_home_happily", label: "Entering Home Happily", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "express_love", label: "Express Love", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "soft_touch", label: "Soft Touch", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "quality_time", label: "Quality Time", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "no_taunt_anger", label: "No Taunt/Anger", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "dress_beautifully", label: "Dress Beautifully", type: "bool", default: 0 },
+  { group: "Haqooq-ul-Ibaad", key: "ask_routine", label: "Ask About Their Routine", type: "bool", default: 0 },
+
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.
   { group: "Physical Activity", key: "step_count", label: "Step Count", type: "number", default: 0, min: 0 },
-  { group: "Physical Activity", key: "basic_exercise_atfaal", label: "Basic Exercise by Atfaal", type: "bool", default: 0 },
-  { group: "Physical Activity", key: "exercise_by_app", label: "Exercise by App", type: "bool", default: 0 },
-  { group: "Physical Activity", key: "water_intake", label: "Drinking Water (glasses)", type: "number", default: 0, min: 0 },
-  { group: "Physical Activity", key: "sleep_hours", label: "Sleep Hours", type: "number", default: 0, min: 0, step: 0.5 },
+  { group: "Physical Activity", key: "basic_exercise_atfaal", label: "Basic Exercise", type: "bool", default: 0 },
+  { group: "Physical Activity", key: "exercise_by_app", label: "Gym", type: "bool", default: 0 },
+  { group: "Physical Activity", key: "water_intake", label: "Drinking Water (glasses)", type: "number", default: 0, min: 0, stepper: true },
+  { group: "Physical Activity", key: "sleep_hours", label: "Sleep Hours", type: "number", default: 0, min: 0, step: 0.5, stepper: true },
 ];
 
 // Deliberately NOT included in PRAYERS/AZKHAR_COUNT_FIELDS/etc. above - scoring.js and
@@ -397,7 +431,7 @@ export const EXTRA_FIELDS = [
   "surah_qadr", "surah_fatir_last_ruku", "surah_ikhlas_count",
   // allahu_latif_count/rabbi_adkhilni_count moved out 2026-11-30 - now scored Tasbeehat
   // items (allahu_latif_am/pm, rabbi_adkhilni_am/pm), see TASBEEHAT_SESSION_FIELDS.
-  "qul_lan_yusibana", "nazar_daily_duas", "asma_ul_husna",
+  "qul_lan_yusibana", "nazar_daily_duas", "asma_ul_husna", "durood_shareef_count",
 ];
 
 // Physical health tracking - completely separate domain from religious practice, but
