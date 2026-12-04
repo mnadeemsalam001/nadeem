@@ -12,13 +12,26 @@ export function isLegacyEntry(date) {
   return typeof date === "string" && date !== "" && date < SCHEMA_CUTOVER_DATE;
 }
 
-// Fields marked `fridayOnly` (Surah Kahf) only score on Fridays; any other day they
-// score 0 whether ticked or not. Entries with no date (tests) count as non-Friday.
+// Fields marked `fridayOnly` (the Jumma group) only score - and only show in the form - on
+// Fridays. Entries with no date (tests) count as non-Friday.
 export function isFriday(date) {
   if (typeof date !== "string" || date === "") return false;
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 5;
 }
+
+// Chilla counter for the WhatsApp report (see js/chilla.js). Anchor = the count at the end
+// of this date, as Nadeem gave it: "today (2026-12-04) is Chilla 6, Day 25" -> Dec 1-3
+// were clean, so Dec 3 ended on day 24 and a clean Dec 4 makes 25.
+export const CHILLA_ANCHOR = { date: "2026-12-03", chilla: 6, day: 24 };
+export const CHILLA_LENGTH = 40;
+// Missing any of these (morning or evening) resets the chilla day to 0.
+export const CHILLA_TASBEEHAT_FIELDS = [
+  "istighfar_am", "istighfar_pm",
+  "durood_am", "durood_pm",
+  "kalima3_am", "kalima3_pm",
+  "kalima1_am", "kalima1_pm",
+];
 
 // Display labels for the prayer tier dropdown (and the Daily_Report sheet).
 export const PRAYER_TIER_LABELS = {
@@ -162,6 +175,16 @@ export const VIRTUE_CONFIG = {
     dua_spouse_children: 0,
     daily_sadaqah: 0,
   },
+  // New category 2026-12-04, all TBD/0.
+  jumma: {
+    surah_kahf: 0,
+    surah_dukhan: 0,
+    jumma_ghusl: 0,
+    jumma_nail_cut: 0,
+    jumma_cleaning: 0,
+    jumma_perfume: 0,
+    jumma_early_khutba: 0,
+  },
 };
 
 export const SCORE_CONFIG = {
@@ -287,7 +310,14 @@ export const TASBEEHAT_SESSION_FIELDS = [
   "manzil_am", "manzil_pm",
 ];
 
-export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil", "surah_kahf"];
+export const SURAH_FIELDS = ["surah_yaseen", "surah_waqiah", "surah_mulk", "surah_sajdah", "surah_muzammil"];
+
+// Jumma category (Fridays only). The two surahs score like SURAH_FIELDS (+5/-2), the rest
+// like Masnoon Aimaal (+5/0) - Nadeem's rule 2026-12-04. One Scores column: "jumma".
+export const JUMMA_SURAH_FIELDS = ["surah_kahf", "surah_dukhan"];
+export const JUMMA_AIMAAL_FIELDS = [
+  "jumma_ghusl", "jumma_nail_cut", "jumma_cleaning", "jumma_perfume", "jumma_early_khutba",
+];
 
 export const QURAN_TOGGLE_FIELDS = ["hifz_revision", "tafseer_translation"];
 
@@ -382,7 +412,6 @@ export const FIELD_SCHEMA = [
   { group: "Surahs", key: "surah_mulk", label: "Surah Mulk", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_sajdah", label: "Surah Sajdah", type: "bool", default: 0 },
   { group: "Surahs", key: "surah_muzammil", label: "Surah Muzammil", type: "bool", default: 0 },
-  { group: "Surahs", key: "surah_kahf", label: "Surah Kahf (Friday)", type: "bool", default: 0, fridayOnly: true },
 
   { group: "Nawafil", key: "tahajjud", label: "Tahajjud", type: "bool", default: 0 },
   { group: "Nawafil", key: "ishraq", label: "Ishraq", type: "bool", default: 0 },
@@ -459,6 +488,15 @@ export const FIELD_SCHEMA = [
   { group: "Haqooq-ul-Ibaad", key: "forgive_mistakes", label: "Forgive Mistakes", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "dua_spouse_children", label: "Dua for Spouse & Children", type: "bool", default: 0 },
   { group: "Haqooq-ul-Ibaad", key: "daily_sadaqah", label: "Daily Sadaqah", type: "bool", default: 0 },
+
+  // Shown and scored on Fridays only (see isFriday). Kahf moved here from Surahs.
+  { group: "Jumma Azkhar (Friday)", key: "surah_kahf", label: "Surah Kahf", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "surah_dukhan", label: "Surah Dukhan", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "jumma_ghusl", label: "Ghusl (Bath)", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "jumma_nail_cut", label: "Nail Cut", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "jumma_cleaning", label: "Cleaning", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "jumma_perfume", label: "Perfume", type: "bool", default: 0, fridayOnly: true },
+  { group: "Jumma Azkhar (Friday)", key: "jumma_early_khutba", label: "Go Early for Khutba", type: "bool", default: 0, fridayOnly: true },
 
   // Physical health tracking - different domain entirely (not religious practice), same
   // "no score, no virtue" treatment mechanically as the group above.

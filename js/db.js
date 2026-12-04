@@ -50,6 +50,16 @@ export function saveEntry(entry) {
   return withStore("readwrite", (store) => store.put(entry));
 }
 
+export function getAllEntries() {
+  return openDB().then((db) =>
+    new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    })
+  );
+}
+
 export function getUnsyncedEntries() {
   return openDB().then((db) =>
     new Promise((resolve, reject) => {

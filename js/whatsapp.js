@@ -3,8 +3,8 @@ import { isFieldPresent, isFriday } from "./config.js";
 // Builds Nadeem's daily WhatsApp report (Urdu) from one day's entry. Labels, emojis and
 // tab spacing mirror the message he already sends by hand. Status is ✅ done / ❌ not done.
 // The one exception is Surah Kahf (a Friday recitation): ✅ if done, ❌ if missed on a
-// Friday, ➖ on any other day. Free-text values the app can't know (chilla/day
-// number, sleep and wake times) stay blank.
+// Friday, ➖ on any other day. The chilla/day line comes from js/chilla.js (passed in);
+// sleep and wake times stay blank for him to type.
 
 const DONE = "✅";
 const MISSED = "❌";
@@ -46,7 +46,7 @@ function quranLine(entry) {
 // Each line: [label including its trailing spacing, status for this entry].
 const LINES = [
   ["السلام وعلیکم ورحمتہ اللہ وبرکاتہ", blank],
-  ["\t چلہ-   یوم: ", blank],
+  ["", (entry, chilla) => (chilla ? `\t چلہ-${chilla.chilla}   یوم: ${chilla.day}` : "\t چلہ-   یوم: ")],
   ["تاریخ:\t\t", (entry) => formatDate(entry.date)],
   ["🔸فجر باجماعت\t\t", prayer("fajr_tier")],
   ["🔸ظہر با جماعت\t\t", prayer("zuhr_tier")],
@@ -88,6 +88,7 @@ const LINES = [
   ["🟤 سونے اور جاگنے کا وقت\t", blank],
 ];
 
-export function buildWhatsAppMessage(entry) {
-  return LINES.map(([label, status]) => `${label}${status(entry)}`).join("\n");
+// chilla: { chilla, day } from chillaFor(), or null to leave that line blank.
+export function buildWhatsAppMessage(entry, chilla = null) {
+  return LINES.map(([label, status]) => `${label}${status(entry, chilla)}`).join("\n");
 }

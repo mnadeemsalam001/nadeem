@@ -11,13 +11,12 @@ import {
   MASNOON_AIMAAL_FIELDS,
   HAQOOQ_UL_IBAAD_FIELDS,
   QURAN_TOGGLE_FIELDS,
-  FIELD_SCHEMA,
+  JUMMA_SURAH_FIELDS,
+  JUMMA_AIMAAL_FIELDS,
   isFieldPresent,
   isLegacyEntry,
   isFriday,
 } from "./config.js";
-
-const FRIDAY_ONLY = new Set(FIELD_SCHEMA.filter((f) => f.fridayOnly).map((f) => f.key));
 
 // A field with no data at all (e.g. a historical row from before it existed) scores 0,
 // not the "missed" penalty - only an explicit 0/false counts as missed.
@@ -96,10 +95,8 @@ export function calculateDailyScore(entry, config) {
     (done) => (done ? config.tasbeehatSession.donePoints : config.tasbeehatSession.missedPoints)
   );
 
-  // Friday-only surahs (Kahf) are left out on other days, so they score 0 then.
-  const friday = isFriday(entry.date);
   categoryTotals.surahs = sumFields(
-    entry, SURAH_FIELDS.filter((f) => friday || !FRIDAY_ONLY.has(f)), breakdown,
+    entry, SURAH_FIELDS, breakdown,
     (done) => (done ? config.surah.donePoints : config.surah.missedPoints)
   );
 
@@ -133,6 +130,18 @@ export function calculateDailyScore(entry, config) {
     (done, field) => (done ? config.haqooqUlIbaad.donePoints
       : config.haqooqUlIbaad.missedPenalty?.[field] ?? config.haqooqUlIbaad.missedPoints)
   );
+
+  // Jumma counts on Fridays only; any other day it's 0 whatever is ticked.
+  categoryTotals.jumma = 0;
+  if (isFriday(entry.date)) {
+    categoryTotals.jumma = sumFields(
+      entry, JUMMA_SURAH_FIELDS, breakdown,
+      (done) => (done ? config.surah.donePoints : config.surah.missedPoints)
+    ) + sumFields(
+      entry, JUMMA_AIMAAL_FIELDS, breakdown,
+      (done) => (done ? config.masnoonAimaal.donePoints : config.masnoonAimaal.missedPoints)
+    );
+  }
 
   const total = Object.values(categoryTotals).reduce((sum, n) => sum + n, 0);
 

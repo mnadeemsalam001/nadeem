@@ -1,11 +1,12 @@
 import {
-  FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry,
+  FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry, isFriday,
   PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
 } from "./config.js";
 import { calculateDailyScore } from "./scoring.js";
-import { getEntry, saveEntry } from "./db.js";
+import { getEntry, saveEntry, getAllEntries } from "./db.js";
 import { trySyncAll, requestBackgroundSync } from "./sync.js";
 import { buildWhatsAppMessage } from "./whatsapp.js";
+import { chillaFor } from "./chilla.js";
 
 
 const datePicker = document.getElementById("date-picker");
@@ -120,7 +121,9 @@ function renderForm(entry) {
   app.innerHTML = "";
   const tierLabels = isLegacyEntry(entry.date) ? LEGACY_PRAYER_TIER_LABELS : PRAYER_TIER_LABELS;
   const groups = [];
+  const friday = isFriday(entry.date);
   for (const field of FIELD_SCHEMA) {
+    if (field.fridayOnly && !friday) continue; // Jumma section only on Fridays
     let group = groups.find((g) => g.name === field.group);
     if (!group) {
       group = { name: field.group, fields: [] };
@@ -188,8 +191,12 @@ async function handleSubmit() {
 
 // No phone number in the link: this repo is public, so the recipient is picked inside
 // WhatsApp instead of being hardcoded here.
-function handleWhatsApp() {
-  const url = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(currentEntry))}`;
+// The chilla day is worked out at press time from every saved day (see js/chilla.js).
+async function handleWhatsApp() {
+  const byDate = new Map((await getAllEntries()).map((e) => [e.date, e]));
+  byDate.set(currentEntry.date, currentEntry);
+  const chilla = chillaFor(currentEntry.date, (date) => byDate.get(date) ?? null);
+  const url = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(currentEntry, chilla))}`;
   if (!window.open(url, "_blank")) window.location.href = url;
 }
 
