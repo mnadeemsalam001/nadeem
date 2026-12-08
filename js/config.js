@@ -12,6 +12,20 @@ export function isLegacyEntry(date) {
   return typeof date === "string" && date !== "" && date < SCHEMA_CUTOVER_DATE;
 }
 
+// Hifz restarted from zero with tajweed on this date (Nadeem, 2026-12-08). From here on
+// Sabaq is logged in lines + a revision-pages counter + 2 tajweed toggles; the old
+// "Ayaat Memorized" counter and "Hifz Revision" toggle only show and score before it.
+export const HIFZ_CUTOVER_DATE = "2026-12-08";
+
+// `before: date` = field only exists for entries dated earlier; `from: date` = only from
+// that date on. Undated entries (tests) count as current, like isLegacyEntry.
+export function isFieldInEffect(field, date) {
+  const dated = typeof date === "string" && date !== "";
+  if (field.before && (!dated || date >= field.before)) return false;
+  if (field.from && dated && date < field.from) return false;
+  return true;
+}
+
 // Fields marked `fridayOnly` (the Jumma group) only score - and only show in the form - on
 // Fridays. Entries with no date (tests) count as non-Friday.
 export function isFriday(date) {
@@ -226,6 +240,21 @@ export const SCORE_CONFIG = {
     donePoints: 5,
     missedPoints: -2,
   },
+  // From HIFZ_CUTOVER_DATE (Nadeem's numbers, 2026-12-08): Sabaq lines replace ayaat with
+  // the same +3 / -15; revision pages +2 each, -5 for a day with none; the tajweed toggles
+  // +5 done / 0 missed.
+  sabaqLines: {
+    perLinePoints: 3,
+    zeroLinesPoints: -15,
+  },
+  revisionPages: {
+    perPagePoints: 2,
+    zeroPagesPoints: -5,
+  },
+  tajweed: {
+    donePoints: 5,
+    missedPoints: 0,
+  },
   // 12 Sunnat as a single 0-12 count, not 12 separate toggles. Each offered = +2, each
   // missed = -6 (asymmetric, same spirit as the prayer tiers' reward/penalty split).
   sunnat: {
@@ -319,7 +348,10 @@ export const JUMMA_AIMAAL_FIELDS = [
   "jumma_ghusl", "jumma_nail_cut", "jumma_cleaning", "jumma_perfume", "jumma_early_khutba",
 ];
 
-export const QURAN_TOGGLE_FIELDS = ["hifz_revision", "tafseer_translation"];
+export const QURAN_TOGGLE_FIELDS = ["tafseer_translation"];
+// Before HIFZ_CUTOVER_DATE only (same +5/-2 as QURAN_TOGGLE_FIELDS).
+export const LEGACY_HIFZ_TOGGLE_FIELDS = ["hifz_revision"];
+export const TAJWEED_FIELDS = ["listened_qari", "recited_teacher"];
 
 export const NAWAFIL_FIELDS = [
   "tahajjud", "ishraq", "chasht", "awabin",
@@ -372,8 +404,14 @@ export const FIELD_SCHEMA = [
   { group: "Prayers", key: "sunnat_count", label: "12 Sunnat", type: "count", default: 12, min: 0, max: 12 },
 
   { group: "Quran", key: "quran_pages", label: "Quran pages read", type: "int", default: 5, min: 0 },
-  { group: "Quran", key: "ayaat_memorized", label: "Ayaat Memorized (Hifz)", type: "int", default: 0, min: 0 },
-  { group: "Quran", key: "hifz_revision", label: "Hifz Revision (Muraja'ah)", type: "bool", default: 0 },
+  { group: "Quran", key: "ayaat_memorized", label: "Ayaat Memorized (Hifz)", type: "int", default: 0, min: 0, before: HIFZ_CUTOVER_DATE },
+  { group: "Quran", key: "hifz_revision", label: "Hifz Revision (Muraja'ah)", type: "bool", default: 0, before: HIFZ_CUTOVER_DATE },
+  // Hifz from HIFZ_CUTOVER_DATE - the "Hifz" sheet tab (apps-script/Hifz.gs) turns these
+  // into position, Sabqi and Manzil.
+  { group: "Quran", key: "sabaq_lines", label: "Sabaq - New Lines Memorized", type: "int", default: 0, min: 0, from: HIFZ_CUTOVER_DATE },
+  { group: "Quran", key: "revision_pages", label: "Revision Pages (Sabqi + Manzil)", type: "int", default: 0, min: 0, from: HIFZ_CUTOVER_DATE },
+  { group: "Quran", key: "listened_qari", label: "Listened to Qari Before Sabaq", type: "bool", default: 0, from: HIFZ_CUTOVER_DATE },
+  { group: "Quran", key: "recited_teacher", label: "Recited Sabaq to Teacher", type: "bool", default: 0, from: HIFZ_CUTOVER_DATE },
   { group: "Quran", key: "tafseer_translation", label: "Tafseer / Translation", type: "bool", default: 0 },
 
   { group: "Namaz Azkhar (counts, 0-5)", key: "tasbeeh_fatima_count", label: "Tasbeeh Fatima", type: "count", default: 5, min: 0, max: 5 },

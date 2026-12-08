@@ -1,5 +1,5 @@
 import {
-  FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry, isFriday,
+  FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry, isFriday, isFieldInEffect,
   PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
 } from "./config.js";
 import { calculateDailyScore } from "./scoring.js";
@@ -124,6 +124,7 @@ function renderForm(entry) {
   const friday = isFriday(entry.date);
   for (const field of FIELD_SCHEMA) {
     if (field.fridayOnly && !friday) continue; // Jumma section only on Fridays
+    if (!isFieldInEffect(field, entry.date)) continue; // e.g. old hifz fields before 8 Dec
     let group = groups.find((g) => g.name === field.group);
     if (!group) {
       group = { name: field.group, fields: [] };

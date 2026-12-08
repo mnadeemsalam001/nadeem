@@ -11,6 +11,9 @@ import {
   MASNOON_AIMAAL_FIELDS,
   HAQOOQ_UL_IBAAD_FIELDS,
   QURAN_TOGGLE_FIELDS,
+  LEGACY_HIFZ_TOGGLE_FIELDS,
+  TAJWEED_FIELDS,
+  HIFZ_CUTOVER_DATE,
   JUMMA_SURAH_FIELDS,
   JUMMA_AIMAAL_FIELDS,
   isFieldPresent,
@@ -71,19 +74,31 @@ export function calculateDailyScore(entry, config) {
   }
   breakdown.quran_pages = quranPoints;
 
+  // Hifz: old fields before HIFZ_CUTOVER_DATE, new ones from it (undated = new).
+  const hifzLegacy = typeof entry.date === "string" && entry.date !== "" && entry.date < HIFZ_CUTOVER_DATE;
   let ayaatPoints = 0;
-  if (isFieldPresent(entry.ayaat_memorized)) {
+  if (hifzLegacy && isFieldPresent(entry.ayaat_memorized)) {
     const ayaat = entry.ayaat_memorized;
     ayaatPoints = ayaat === 0 ? config.ayaatMemorized.zeroAyaatPoints : ayaat * config.ayaatMemorized.perAyatPoints;
   }
   breakdown.ayaat_memorized = ayaatPoints;
 
   const quranToggles = sumFields(
-    entry, QURAN_TOGGLE_FIELDS, breakdown,
+    entry, hifzLegacy ? QURAN_TOGGLE_FIELDS.concat(LEGACY_HIFZ_TOGGLE_FIELDS) : QURAN_TOGGLE_FIELDS, breakdown,
     (done) => (done ? config.quranToggles.donePoints : config.quranToggles.missedPoints)
   );
 
-  categoryTotals.quran = quranPoints + ayaatPoints + quranToggles;
+  let hifzPoints = 0;
+  if (!hifzLegacy) {
+    hifzPoints += sumFields(entry, ["sabaq_lines"], breakdown, (lines) => (lines === 0
+      ? config.sabaqLines.zeroLinesPoints : lines * config.sabaqLines.perLinePoints));
+    hifzPoints += sumFields(entry, ["revision_pages"], breakdown, (pages) => (pages === 0
+      ? config.revisionPages.zeroPagesPoints : pages * config.revisionPages.perPagePoints));
+    hifzPoints += sumFields(entry, TAJWEED_FIELDS, breakdown,
+      (done) => (done ? config.tajweed.donePoints : config.tajweed.missedPoints));
+  }
+
+  categoryTotals.quran = quranPoints + ayaatPoints + quranToggles + hifzPoints;
 
   categoryTotals.azkhar_counts = sumFields(
     entry, AZKHAR_COUNT_FIELDS, breakdown,
