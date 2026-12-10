@@ -425,23 +425,23 @@ export const FIELD_SCHEMA = [
   { group: "Namaz Azkhar (counts, 0-5)", key: "saf_e_awwal_count", label: "Saf-e-Awwal", type: "count", default: 5, min: 0, max: 5 },
   { group: "Namaz Azkhar (counts, 0-5)", key: "azaan_response_count", label: "Answer Azaan + Dua After", type: "count", default: 5, min: 0, max: 5 },
 
-  { group: "Morning Tasbeehat", key: "istighfar_am", label: "Istighfar (300)", type: "bool", default: 0 },
-  { group: "Morning Tasbeehat", key: "durood_am", label: "Durood Shareef (300)", type: "bool", default: 0 },
-  { group: "Morning Tasbeehat", key: "kalima3_am", label: "3rd Kalima (300)", type: "bool", default: 0 },
-  { group: "Morning Tasbeehat", key: "kalima1_am", label: "1st Kalima (300)", type: "bool", default: 0 },
-  { group: "Morning Tasbeehat", key: "la_hawla_am", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "subhanallah_am", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "la_hawla_am", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "allahu_latif_am", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "kalima3_am", label: "3rd Kalima", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "kalima1_am", label: "1st Kalima", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "istighfar_am", label: "Istighfar", type: "bool", default: 0 },
+  { group: "Morning Tasbeehat", key: "durood_am", label: "Durood Shareef", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "rabbi_adkhilni_am", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
   { group: "Morning Tasbeehat", key: "manzil_am", label: "Manzil", type: "bool", default: 0 },
 
-  { group: "Evening Tasbeehat", key: "istighfar_pm", label: "Istighfar (300)", type: "bool", default: 0 },
-  { group: "Evening Tasbeehat", key: "durood_pm", label: "Durood Shareef (300)", type: "bool", default: 0 },
-  { group: "Evening Tasbeehat", key: "kalima3_pm", label: "3rd Kalima (300)", type: "bool", default: 0 },
-  { group: "Evening Tasbeehat", key: "kalima1_pm", label: "1st Kalima (300)", type: "bool", default: 0 },
-  { group: "Evening Tasbeehat", key: "la_hawla_pm", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "subhanallah_pm", label: "Subhanallahi wa Bihamdihi", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "la_hawla_pm", label: "La Hawla Wala Quwwata", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "allahu_latif_pm", label: "Allahu Latifun Bi'ibadihi (70x)", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "kalima3_pm", label: "3rd Kalima", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "kalima1_pm", label: "1st Kalima", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "istighfar_pm", label: "Istighfar", type: "bool", default: 0 },
+  { group: "Evening Tasbeehat", key: "durood_pm", label: "Durood Shareef", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "rabbi_adkhilni_pm", label: "Rabbi Adkhilni Mudkhala (21x)", type: "bool", default: 0 },
   { group: "Evening Tasbeehat", key: "manzil_pm", label: "Manzil", type: "bool", default: 0 },
 
@@ -455,10 +455,10 @@ export const FIELD_SCHEMA = [
   { group: "Nawafil", key: "ishraq", label: "Ishraq", type: "bool", default: 0 },
   { group: "Nawafil", key: "chasht", label: "Chasht", type: "bool", default: 0 },
   { group: "Nawafil", key: "awabin", label: "Awabin", type: "bool", default: 0 },
-  { group: "Nawafil", key: "salat_tasbeeh", label: "Salat-ul-Tasbeeh", type: "bool", default: 0 },
   { group: "Nawafil", key: "tahiyyatul_wudu", label: "Tahiyyatul Wudu", type: "bool", default: 0 },
   { group: "Nawafil", key: "tahiyyatul_masjid", label: "Tahiyyatul Masjid", type: "bool", default: 0 },
   { group: "Nawafil", key: "nafil_multiple_niyat", label: "2 Nafil with Multiple Niyat", type: "bool", default: 0 },
+  { group: "Nawafil", key: "salat_tasbeeh", label: "Salat-ul-Tasbeeh", type: "bool", default: 0 },
 
   { group: "Zikr", key: "zikr_subah", label: "Zikr Subah", type: "bool", default: 0 },
   { group: "Zikr", key: "zikr_shaam", label: "Zikr Shaam", type: "bool", default: 0 },
@@ -474,14 +474,14 @@ export const FIELD_SCHEMA = [
   // Extra azkhar with no score/virtue impact at all (see EXTRA_FIELDS below) - tracked
   // for the record only, missing them carries no penalty of any kind.
   { group: "Extra Azkhar (no score/virtue)", key: "ya_wahhab", label: "Ya Wahhab", type: "bool", default: 0 },
+  { group: "Extra Azkhar (no score/virtue)", key: "asma_ul_husna", label: "Asma-ul-Husna", type: "bool", default: 0 },
+  { group: "Extra Azkhar (no score/virtue)", key: "nazar_daily_duas", label: "Nazar & Other Daily Duas", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "falillahil_hamd", label: "Falillahil Hamd Rabbi", type: "bool", default: 0 },
+  { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_duha_11x", label: "Surah Duha (11x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "wa_iz_yarfa_ibrahim", label: "Wa Iz Yarfa Ibrahim (40x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_qadr", label: "Surah Qadr (11x)", type: "bool", default: 0 },
   { group: "Extra Azkhar (no score/virtue)", key: "surah_fatir_last_ruku", label: "Surah Fatir (Last Ruku)", type: "bool", default: 0 },
-  { group: "Extra Azkhar (no score/virtue)", key: "qul_lan_yusibana", label: "Qul Lan Yusibana Illa Ma Kataballahu Lana (9:51)", type: "bool", default: 0 },
-  { group: "Extra Azkhar (no score/virtue)", key: "nazar_daily_duas", label: "Nazar & Other Daily Duas", type: "bool", default: 0 },
-  { group: "Extra Azkhar (no score/virtue)", key: "asma_ul_husna", label: "Asma-ul-Husna", type: "bool", default: 0 },
   // One tap = 100 recitations.
   { group: "Extra Azkhar (no score/virtue)", key: "durood_shareef_count", label: "Durood Shareef (count)", type: "int", default: 0, min: 0, step: 100 },
   // Kept last in the group (Nadeem's preference). step 10: each tap logs one full
@@ -505,10 +505,10 @@ export const FIELD_SCHEMA = [
   { group: "Masnoon Aimaal", key: "perfume", label: "Perfume (Itr)", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "comb", label: "Comb (Kangha)", type: "bool", default: 0 },
   // Added 2026-11-30, same round.
-  { group: "Masnoon Aimaal", key: "kohl_surma", label: "Kohl/Surma", type: "bool", default: 0 },
-  { group: "Masnoon Aimaal", key: "oiling_hair", label: "Oiling Hair", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "sunnah_table_manners", label: "Sunnah Table Manners (Bismillah + Right Hand)", type: "bool", default: 0 },
   { group: "Masnoon Aimaal", key: "spreading_salaam", label: "Spreading Salaam", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "oiling_hair", label: "Oiling Hair", type: "bool", default: 0 },
+  { group: "Masnoon Aimaal", key: "kohl_surma", label: "Kohl/Surma", type: "bool", default: 0 },
 
   // New scored category 2026-12-03 - same +5/0 scoring as Masnoon Aimaal.
   { group: "Haqooq-ul-Ibaad", key: "entering_home_happily", label: "Entering Home Happily", type: "bool", default: 0 },
