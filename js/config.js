@@ -536,13 +536,20 @@ export const FIELD_SCHEMA = [
   { group: "Jumma Azkhar (Friday)", key: "jumma_perfume", label: "Perfume", type: "bool", default: 0, fridayOnly: true },
   { group: "Jumma Azkhar (Friday)", key: "jumma_early_khutba", label: "Go Early for Khutba", type: "bool", default: 0, fridayOnly: true },
 
-  // Physical health tracking - different domain entirely (not religious practice), same
-  // "no score, no virtue" treatment mechanically as the group above.
-  { group: "Physical Activity", key: "step_count", label: "Step Count", type: "number", default: 0, min: 0 },
-  { group: "Physical Activity", key: "basic_exercise_atfaal", label: "Basic Exercise", type: "bool", default: 0 },
-  { group: "Physical Activity", key: "exercise_by_app", label: "Gym", type: "bool", default: 0 },
-  { group: "Physical Activity", key: "water_intake", label: "Drinking Water (glasses)", type: "number", default: 0, min: 0, stepper: true },
-  { group: "Physical Activity", key: "sleep_hours", label: "Sleep Hours", type: "number", default: 0, min: 0, step: 0.5, stepper: true },
+  // Health (was "Physical Activity" until 2026-12-10) - different domain entirely (not
+  // religious practice): no score, no virtue. Order is Nadeem's (2026-12-10). Walk is the
+  // old step_count field (same column, history kept); medicines/supplements are toggles.
+  { group: "Health", key: "step_count", label: "Walk (steps)", type: "number", default: 0, min: 0 },
+  { group: "Health", key: "cycling", label: "Cycling", type: "bool", default: 0 },
+  { group: "Health", key: "exercise_by_app", label: "Gym", type: "bool", default: 0 },
+  { group: "Health", key: "basic_exercise_atfaal", label: "Basic Exercise", type: "bool", default: 0 },
+  { group: "Health", key: "linjardy", label: "Linjardy", type: "bool", default: 0 },
+  { group: "Health", key: "rolip", label: "Rolip", type: "bool", default: 0 },
+  { group: "Health", key: "qalisum_d", label: "Qalisum D", type: "bool", default: 0 },
+  { group: "Health", key: "vitamin", label: "Vitamin", type: "bool", default: 0 },
+  { group: "Health", key: "ispaghol", label: "Ispaghol", type: "bool", default: 0 },
+  { group: "Health", key: "water_intake", label: "Drinking Water (glasses)", type: "number", default: 0, min: 0, stepper: true },
+  { group: "Health", key: "sleep_hours", label: "Sleep Hours", type: "number", default: 0, min: 0, step: 0.5, stepper: true },
 ];
 
 // Deliberately NOT included in PRAYERS/AZKHAR_COUNT_FIELDS/etc. above - scoring.js and
@@ -562,6 +569,7 @@ export const EXTRA_FIELDS = [
 // same "not in any scoring.js/virtue.js array" mechanism: zero score, zero virtue.
 export const PHYSICAL_ACTIVITY_FIELDS = [
   "step_count", "basic_exercise_atfaal", "exercise_by_app", "water_intake", "sleep_hours",
+  "cycling", "linjardy", "rolip", "qalisum_d", "vitamin", "ispaghol",
 ];
 
 // Distinguishes "no data for this field" (undefined/null/blank - e.g. a historical row
