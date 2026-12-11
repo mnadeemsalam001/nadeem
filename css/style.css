@@ -240,3 +240,14 @@ select.tier-select {
 #whatsapp-btn:active {
   transform: scale(0.98);
 }
+
+/* Worked out by the app (Quran manzil pages / total) - read-only, shown like a value. */
+.field-row.computed .field-label {
+  color: #555;
+}
+.computed-value {
+  min-width: 3rem;
+  text-align: center;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}

@@ -40,7 +40,9 @@ function formatDate(date) {
 
 function quranLine(entry) {
   if (!isFieldPresent(entry.quran_pages)) return "🔹تلاوت (  صفحے)\t\t";
-  return `🔹تلاوت ( ${entry.quran_pages} صفحے)\t\t${entry.quran_pages > 0 ? DONE : MISSED} `;
+  // From the Quran position cutover: "... صفحے، صفحہ 293 تک" (pages, up to page 293).
+  const upTo = isFieldPresent(entry.quran_last_page) ? `، صفحہ ${entry.quran_last_page} تک` : "";
+  return `🔹تلاوت ( ${entry.quran_pages} صفحے${upTo})\t\t${entry.quran_pages > 0 ? DONE : MISSED} `;
 }
 
 // Each line: [label including its trailing spacing, status for this entry].

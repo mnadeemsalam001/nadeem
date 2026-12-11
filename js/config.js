@@ -26,6 +26,24 @@ export function isFieldInEffect(field, date) {
   return true;
 }
 
+// Quran position tracking (js/quran.js) from this date: the day's pages come from the last
+// page finished (+ random reading) instead of being typed. Mushaf: 15-line Pakistani print,
+// Al-Fatiha on page 2, last page 611 (same as apps-script/Quran.gs).
+export const QURAN_POSITION_CUTOVER = "2026-12-11";
+export const QURAN_FIRST_PAGE = 2;
+export const QURAN_LAST_PAGE = 611;
+// Last page finished at the end of this date, from Daily_Log: 213 before 7 Dec, then
+// 14 + 15 + 31 + 9 pages on 7-10 Dec. Days after it walk forward from here.
+export const QURAN_ANCHOR = { date: "2026-12-10", lastPage: 282 };
+
+// `computed: true` = always worked out by the app, shown read-only; `computedFrom: date` =
+// typed in before that date, computed from it on (e.g. quran_pages).
+export function isComputedField(field, date) {
+  if (field.computed) return true;
+  if (!field.computedFrom) return false;
+  return !(typeof date === "string" && date !== "" && date < field.computedFrom);
+}
+
 // Fields marked `fridayOnly` (the Jumma group) only score - and only show in the form - on
 // Fridays. Entries with no date (tests) count as non-Friday.
 export function isFriday(date) {
@@ -403,7 +421,13 @@ export const FIELD_SCHEMA = [
   { group: "Prayers", key: "isha_tier", label: "Isha", type: "tier", default: 3 },
   { group: "Prayers", key: "sunnat_count", label: "12 Sunnat", type: "count", default: 12, min: 0, max: 12 },
 
-  { group: "Quran", key: "quran_pages", label: "Quran pages read", type: "int", default: 5, min: 0 },
+  // From QURAN_POSITION_CUTOVER: manzil position + random reading, total computed (js/quran.js).
+  { group: "Quran", key: "quran_start_page", label: "Manzil - continuing after page", type: "number", default: null, min: 1, max: QURAN_LAST_PAGE, from: QURAN_POSITION_CUTOVER },
+  { group: "Quran", key: "quran_last_page", label: "Manzil - last page finished", type: "int", default: null, quranPage: true, from: QURAN_POSITION_CUTOVER },
+  { group: "Quran", key: "quran_manzil_pages", label: "Manzil pages today", type: "int", default: null, computed: true, from: QURAN_POSITION_CUTOVER },
+  { group: "Quran", key: "quran_extra_pages", label: "Other pages (random reading)", type: "int", default: null, min: 0, from: QURAN_POSITION_CUTOVER },
+  // Typed in before the cutover; from it = manzil + other pages. Scoring/WhatsApp use this.
+  { group: "Quran", key: "quran_pages", label: "Quran pages read (total)", type: "int", default: 5, min: 0, computedFrom: QURAN_POSITION_CUTOVER },
   { group: "Quran", key: "ayaat_memorized", label: "Ayaat Memorized (Hifz)", type: "int", default: 0, min: 0, before: HIFZ_CUTOVER_DATE },
   { group: "Quran", key: "hifz_revision", label: "Hifz Revision (Muraja'ah)", type: "bool", default: 0, before: HIFZ_CUTOVER_DATE },
   // Hifz from HIFZ_CUTOVER_DATE - the "Hifz" sheet tab (apps-script/Hifz.gs) turns these

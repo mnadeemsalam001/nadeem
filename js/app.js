@@ -1,7 +1,8 @@
 import {
   FIELD_SCHEMA, SCORE_CONFIG, buildDefaultEntry, isLegacyEntry, isFriday, isFieldInEffect,
-  PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
+  isComputedField, PRAYER_TIER_LABELS, LEGACY_PRAYER_TIER_LABELS,
 } from "./config.js";
+import { prepareQuranEntry, applyQuranPosition, pagesBetween, stepPage, advancePage } from "./quran.js";
 import { calculateDailyScore } from "./scoring.js";
 import { getEntry, saveEntry, getAllEntries } from "./db.js";
 import { trySyncAll, requestBackgroundSync } from "./sync.js";
@@ -23,7 +24,11 @@ function todayISO() {
   return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
 }
 
-function fieldRow(field, value, onChange, tierLabels) {
+// opts.computed: read-only value. opts.register(show): gets a function that redraws the
+// value, so rows worked out from other fields (Quran pages) update as you tap.
+// opts.nextValue(current, +1/-1): custom +/- step (Quran last page wraps 611 -> 2);
+// returning null ignores the tap.
+function fieldRow(field, value, onChange, tierLabels, opts = {}) {
   const row = document.createElement("div");
   row.className = "field-row";
 
@@ -32,7 +37,15 @@ function fieldRow(field, value, onChange, tierLabels) {
   label.textContent = field.label;
   row.appendChild(label);
 
-  if (field.type === "tier") {
+  if (opts.computed) {
+    row.classList.add("computed");
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "computed-value";
+    const show = (v) => { valueSpan.textContent = v ?? ""; };
+    show(value);
+    opts.register?.(show);
+    row.appendChild(valueSpan);
+  } else if (field.type === "tier") {
     const select = document.createElement("select");
     select.className = "tier-select";
     for (const tier of Object.keys(tierLabels).map(Number)) {
@@ -67,17 +80,17 @@ function fieldRow(field, value, onChange, tierLabels) {
       if (typeof field.max === "number") result = Math.min(field.max, result);
       return result;
     };
+    const nextValue = opts.nextValue ?? ((current, direction) => clamp(current + direction * step));
+    opts.register?.((v) => { valueSpan.textContent = v; });
 
-    minus.addEventListener("click", () => {
-      const next = clamp(Number(valueSpan.textContent) - step);
+    const tap = (direction) => {
+      const next = nextValue(Number(valueSpan.textContent), direction);
+      if (next === null) return;
       valueSpan.textContent = next;
       onChange(next);
-    });
-    plus.addEventListener("click", () => {
-      const next = clamp(Number(valueSpan.textContent) + step);
-      valueSpan.textContent = next;
-      onChange(next);
-    });
+    };
+    minus.addEventListener("click", () => tap(-1));
+    plus.addEventListener("click", () => tap(1));
 
     stepper.append(minus, valueSpan, plus);
     row.appendChild(stepper);
@@ -95,6 +108,7 @@ function fieldRow(field, value, onChange, tierLabels) {
       const parsed = Number(input.value);
       onChange(Number.isFinite(parsed) ? parsed : field.min ?? 0);
     });
+    opts.register?.((v) => { input.value = v; });
 
     row.appendChild(input);
   } else if (field.type === "bool") {
@@ -133,6 +147,11 @@ function renderForm(entry) {
     group.fields.push(field);
   }
 
+  // Redraws every registered value after a change (Quran manzil/total are worked out from
+  // the other Quran fields).
+  const redraw = {};
+  const redrawAll = () => { for (const [key, show] of Object.entries(redraw)) show(entry[key] ?? ""); };
+
   for (const group of groups) {
     const fieldset = document.createElement("fieldset");
     const legend = document.createElement("legend");
@@ -140,10 +159,24 @@ function renderForm(entry) {
     fieldset.appendChild(legend);
 
     for (const field of group.fields) {
+      const opts = { register: (show) => { redraw[field.key] = show; } };
+      if (isComputedField(field, entry.date)) opts.computed = true;
+      if (field.quranPage) {
+        // Can't go back past the page today started after; 611 -> 2 starts a new khatm.
+        opts.nextValue = (current, direction) =>
+          (direction < 0 && pagesBetween(Number(entry.quran_start_page), current) === 0
+            ? null : stepPage(current, direction));
+      }
       const row = fieldRow(field, entry[field.key], (newValue) => {
+        // Correcting the start page keeps today's manzil count: the last page moves with it.
+        if (field.key === "quran_start_page") {
+          entry.quran_last_page = advancePage(newValue, Number(entry.quran_manzil_pages) || 0);
+        }
         entry[field.key] = newValue;
+        applyQuranPosition(entry);
+        redrawAll();
         saveEntry(entry); // save-as-you-go, not just on submit
-      }, tierLabels);
+      }, tierLabels, opts);
       fieldset.appendChild(row);
     }
 
@@ -161,6 +194,8 @@ async function loadDate(date) {
   currentEntry = existing
     ? { ...buildDefaultEntry(), ...existing }
     : { ...buildDefaultEntry(), date, entry_id: null, submitted_at: null, synced: false };
+  // Quran: start from the last page of the days before (js/quran.js).
+  prepareQuranEntry(currentEntry, existing, await getAllEntries());
   renderForm(currentEntry);
   statusLine.textContent = currentEntry.submitted_at
     ? `Submitted at ${new Date(currentEntry.submitted_at).toLocaleTimeString()}`
